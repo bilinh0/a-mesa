@@ -185,9 +185,12 @@ return m<1000?`${Math.round(m)} m`:
 }
 
 function googleUrl(name,lat,lon){
-return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' restaurant '+lat+','+lon)}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' restaurant '+lat+','+lon)}`;
 }
 
+function reviewsUrl(name,lat,lon){
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' '+lat+','+lon)}`;
+}
 function isClosed(tags){
 const yes=v=>['yes','true','1'].includes(String(v||'').toLowerCase());
 const status=String(tags.status||'').toLowerCase();
