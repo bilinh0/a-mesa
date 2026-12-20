@@ -357,6 +357,11 @@ try{
     projection:{type:'globe'},
     renderWorldCopies:false
   });
+  map.on('style.load', () => {
+  map.setProjection({
+    type: 'globe'
+  });
+});
 
   map.addControl(new maplibregl.NavigationControl(),'top-right');
 
