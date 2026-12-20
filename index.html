@@ -565,10 +565,13 @@ function renderPlaces(){
     card.addEventListener('click',event=>{
       if(event.target.closest('a')) return;
 
-      map.flyTo({
-        center:[place.lon,place.lat],
-        zoom:15
-      });
+   map.flyTo({
+  center: [place.lon, place.lat],
+  zoom: 15,
+  speed: 0.8,
+  curve: 1.4,
+  essential: true
+});
 
       if(place.marker){
         place.marker.togglePopup();
