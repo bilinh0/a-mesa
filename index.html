@@ -2,861 +2,894 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#263f32">
-  <meta name="description" content="Descobre restaurantes e cafés perto de ti com o À Mesa.">
-  <title>À Mesa — Descobre. Saboreia. Repete.</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263f32">
+<meta name="description" content="Descobre restaurantes e cafés perto de ti com o À Mesa.">
+<title>À Mesa — Descobre. Saboreia. Repete.</title>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.css">
 
-  <style>
-    :root {
-      --green: #263f32;
-      --deep: #192d24;
-      --cream: #f4ecdc;
-      --paper: #fffaf0;
-      --terra: #b96845;
-      --gold: #d5b36c;
-      --ink: #283329;
-      --muted: #77776b;
-      --line: #e6dcc9;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--ink);
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-
-    .topbar {
-      background: var(--deep);
-      color: var(--cream);
-    }
-
-    .nav {
-      max-width: 1180px;
-      margin: auto;
-      padding: 17px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      width: 46px;
-      height: 46px;
-      border: 1px solid var(--gold);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: var(--gold);
-      font-size: 25px;
-    }
-
-    .brand-name { font: 30px Georgia, serif; }
-
-    .brand-tag {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #d9cdb5;
-      margin-top: 5px;
-    }
-
-    .nav-note {
-      font-size: 13px;
-      color: #e3d8c4;
-    }
-
-    .hero {
-      background: linear-gradient(110deg, #192d24, #263f32 65%, #55513a);
-      color: var(--cream);
-    }
-
-    .hero-inner {
-      max-width: 1180px;
-      margin: auto;
-      padding: 65px 24px;
-    }
-
-    .eyebrow {
-      color: var(--gold);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      font: 500 clamp(42px, 6.6vw, 76px)/.99 Georgia, serif;
-      letter-spacing: -2px;
-      max-width: 760px;
-      margin: 20px 0;
-    }
-
-    .hero p {
-      max-width: 590px;
-      color: #e0ddcf;
-      line-height: 1.75;
-    }
-
-    main {
-      max-width: 1180px;
-      margin: auto;
-      padding: 36px 24px 58px;
-    }
-
-    .kicker {
-      color: var(--terra);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 7px;
-    }
-
-    h2 {
-      font: 500 clamp(27px, 4vw, 36px) Georgia, serif;
-      color: var(--green);
-      margin: 0;
-    }
-
-    .section-copy {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 7px 0 20px;
-      line-height: 1.6;
-    }
-
-    .controls {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 15px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 10px 28px #30302012;
-      margin-bottom: 12px;
-    }
-
-    input, select, button { font: inherit; }
-
-    input {
-      flex: 1;
-      min-width: 120px;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      padding: 12px;
-      color: var(--ink);
-    }
-
-    select {
-      border: 1px solid var(--line);
-      background: white;
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 13px;
-      background: var(--green);
-      color: var(--paper);
-      padding: 14px 18px;
-      font-weight: 750;
-      cursor: pointer;
-    }
-
-    button:hover { background: var(--deep); }
-    button:disabled { opacity: .55; cursor: wait; }
-
-    #status {
-      min-height: 24px;
-      color: var(--muted);
-      font-size: 13px;
-      margin: 10px 3px 23px;
-      line-height: 1.5;
-    }
-
-    .content-grid {
-      display: grid;
-      grid-template-columns: 1.05fr .95fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      overflow: hidden;
-    }
-
-    .panel-head {
-      padding: 18px 20px 13px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .panel-head h3 {
-      font: 21px Georgia, serif;
-      color: var(--green);
-      margin: 0;
-    }
-
-    .panel-head span {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    #map {
-      height: 530px;
-      background: #e6e5d7;
-    }
-
-    #results {
-      display: grid;
-      gap: 12px;
-    }
-
-    .card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      padding: 17px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 9px;
-      cursor: pointer;
-    }
-
-    .card h3 {
-      font: 21px Georgia, serif;
-      color: var(--green);
-      margin: 0 0 6px;
-    }
-
-    .meta {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .tag {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 6px 10px;
-      border-radius: 99px;
-      background: #e9eddf;
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 750;
-    }
-
-    .distance {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--terra);
-      white-space: nowrap;
-    }
-
-    .links {
-      display: flex;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-top: 13px;
-      font-size: 12px;
-      font-weight: 750;
-    }
-
-    .links a {
-      color: var(--green);
-      text-decoration: none;
-      border-bottom: 1px solid #c5b994;
-    }
-
-    .links a:hover { color: var(--terra); }
-
-    .empty {
-      background: var(--paper);
-      border: 1px dashed #d7cbb4;
-      padding: 24px;
-      border-radius: 17px;
-      color: var(--muted);
-      line-height: 1.65;
-      font-size: 14px;
-    }
-
-    .empty strong {
-      display: block;
-      color: var(--green);
-      font: 20px Georgia, serif;
-      margin-bottom: 6px;
-    }
-
-    .features {
-      background: var(--green);
-      color: var(--cream);
-      padding: 26px 24px;
-    }
-
-    .features-inner {
-      max-width: 1180px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .feature {
-      display: flex;
-      gap: 13px;
-      align-items: center;
-    }
-
-    .feature-icon {
-      color: var(--gold);
-      font-size: 25px;
-    }
-
-    .feature strong {
-      display: block;
-      font: 16px Georgia, serif;
-    }
-
-    .feature small {
-      display: block;
-      color: #d2d2c2;
-      font-size: 11px;
-      margin-top: 4px;
-    }
-
-    footer {
-      max-width: 1180px;
-      margin: auto;
-      padding: 22px 24px 30px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    @media (max-width: 850px) {
-      .content-grid { grid-template-columns: 1fr; }
-      #map { height: 390px; }
-      .features-inner { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .nav { padding: 14px 18px; }
-      .nav-note { display: none; }
-      .hero-inner { padding: 48px 20px; }
-      main { padding: 28px 16px 42px; }
-      .controls { flex-wrap: wrap; }
-      input { flex-basis: 100%; }
-      select { flex: 1; }
-      button { flex: 1; }
-      #map { height: 340px; }
-    }
-  </style>
+<style>
+:root{
+  --green:#263f32;
+  --deep:#192d24;
+  --cream:#f4ecdc;
+  --paper:#fffaf0;
+  --terra:#b96845;
+  --gold:#d5b36c;
+  --ink:#283329;
+  --muted:#77776b;
+  --line:#e6dcc9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.topbar{background:var(--deep);color:var(--cream)}
+.nav{
+  max-width:1180px;
+  margin:auto;
+  padding:17px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:inherit;
+  text-decoration:none;
+}
+.brand-mark{
+  width:46px;
+  height:46px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--gold);
+  font-size:25px;
+}
+.brand-name{font:30px Georgia,serif}
+.brand-tag{
+  display:block;
+  font-size:10px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:#d9cdb5;
+  margin-top:5px;
+}
+.nav-note{font-size:13px;color:#e3d8c4}
+.hero{
+  background:linear-gradient(110deg,#192d24,#263f32 65%,#55513a);
+  color:var(--cream);
+}
+.hero-inner{
+  max-width:1180px;
+  margin:auto;
+  padding:65px 24px;
+}
+.eyebrow{
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+h1{
+  font:500 clamp(42px,6.6vw,76px)/.99 Georgia,serif;
+  letter-spacing:-2px;
+  max-width:760px;
+  margin:20px 0;
+}
+.hero p{max-width:590px;color:#e0ddcf;line-height:1.75}
+main{
+  max-width:1180px;
+  margin:auto;
+  padding:36px 24px 58px;
+}
+.kicker{
+  color:var(--terra);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:7px;
+}
+h2{
+  font:500 clamp(27px,4vw,36px) Georgia,serif;
+  color:var(--green);
+  margin:0;
+}
+.section-copy{
+  font-size:13px;
+  color:var(--muted);
+  margin:7px 0 20px;
+}
+.controls{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:15px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  box-shadow:0 10px 28px #30302012;
+  margin-bottom:12px;
+}
+input,select,button{font:inherit}
+input{
+  flex:1;
+  min-width:120px;
+  border:0;
+  outline:0;
+  background:transparent;
+  padding:12px;
+}
+select{
+  border:1px solid var(--line);
+  background:white;
+  color:var(--ink);
+  border-radius:12px;
+  padding:12px;
+}
+button{
+  border:0;
+  border-radius:13px;
+  background:var(--green);
+  color:var(--paper);
+  padding:14px 18px;
+  font-weight:750;
+  cursor:pointer;
+}
+button:hover{background:var(--deep)}
+button:disabled{opacity:.55;cursor:wait}
+#status{
+  min-height:24px;
+  color:var(--muted);
+  font-size:13px;
+  margin:10px 3px 23px;
+}
+.content-grid{
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  gap:20px;
+  align-items:start;
+}
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+}
+.panel-head{
+  padding:18px 20px 13px;
+  display:flex;
+  justify-content:space-between;
+}
+.panel-head h3{
+  font:21px Georgia,serif;
+  color:var(--green);
+  margin:0;
+}
+.panel-head span{font-size:11px;color:var(--muted)}
+#map{
+  height:530px;
+  background:#e6e5d7;
+}
+#results{display:grid;gap:12px}
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:17px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:9px;
+  cursor:pointer;
+}
+.card h3{
+  font:21px Georgia,serif;
+  color:var(--green);
+  margin:0 0 6px;
+}
+.meta{color:var(--muted);font-size:12px;line-height:1.55}
+.tag{
+  display:inline-block;
+  margin-top:10px;
+  padding:6px 10px;
+  border-radius:99px;
+  background:#e9eddf;
+  color:var(--green);
+  font-size:11px;
+  font-weight:750;
+}
+.links{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:13px;
+  font-size:12px;
+  font-weight:750;
+}
+.links a{
+  color:var(--green);
+  text-decoration:none;
+  border-bottom:1px solid #c5b994;
+}
+.distance{
+  font-size:12px;
+  font-weight:800;
+  color:var(--terra);
+  white-space:nowrap;
+}
+.empty{
+  background:var(--paper);
+  border:1px dashed #d7cbb4;
+  padding:24px;
+  border-radius:17px;
+  color:var(--muted);
+  line-height:1.65;
+  font-size:14px;
+}
+.empty strong{
+  display:block;
+  color:var(--green);
+  font:20px Georgia,serif;
+  margin-bottom:6px;
+}
+.features{
+  background:var(--green);
+  color:var(--cream);
+  padding:26px 24px;
+}
+.features-inner{
+  max-width:1180px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+.feature{display:flex;gap:13px;align-items:center}
+.feature-icon{color:var(--gold);font-size:25px}
+.feature strong{display:block;font:16px Georgia,serif}
+.feature small{
+  display:block;
+  color:#d2d2c2;
+  font-size:11px;
+  margin-top:4px;
+}
+footer{
+  max-width:1180px;
+  margin:auto;
+  padding:22px 24px 30px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+}
+.maplibregl-popup-content{
+  font-family:Inter,system-ui,sans-serif;
+  border-radius:10px;
+  color:var(--ink);
+}
+.maplibregl-ctrl-group{
+  border-radius:10px!important;
+  overflow:hidden;
+}
+@media(max-width:850px){
+  .content-grid{grid-template-columns:1fr}
+  #map{height:390px}
+  .features-inner{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .nav{padding:14px 18px}
+  .nav-note{display:none}
+  .hero-inner{padding:48px 20px}
+  main{padding:28px 16px 42px}
+  .controls{flex-wrap:wrap}
+  input{flex-basis:100%}
+  select{flex:1}
+  button{flex:1}
+  #map{height:340px}
+}
+</style>
 </head>
 
 <body>
-  <div class="topbar">
-    <nav class="nav">
-      <a class="brand" href="#">
-        <span class="brand-mark">♧</span>
-        <span>
-          <span class="brand-name">À Mesa</span>
-          <span class="brand-tag">Descobre. Saboreia. Repete.</span>
-        </span>
-      </a>
-      <span class="nav-note">Bons sabores, mesmo aqui ao lado.</span>
-    </nav>
+
+<div class="topbar">
+  <nav class="nav">
+    <a class="brand" href="#">
+      <span class="brand-mark">♧</span>
+      <span>
+        <span class="brand-name">À Mesa</span>
+        <span class="brand-tag">Descobre. Saboreia. Repete.</span>
+      </span>
+    </a>
+    <span class="nav-note">Bons sabores, mesmo aqui ao lado.</span>
+  </nav>
+</div>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">O teu guia de sabores</div>
+    <h1>Há sempre uma boa mesa à tua espera.</h1>
+    <p>Descobre restaurantes, cafés e sabores perto de ti.
+    Encontra um novo favorito e deixa que a próxima refeição
+    seja uma boa surpresa.</p>
+  </div>
+</section>
+
+<main>
+  <div class="kicker">Explora à tua volta</div>
+  <h2>Vamos encontrar uma mesa?</h2>
+  <p class="section-copy">Usamos a tua localização apenas para procurar locais próximos.</p>
+
+  <div class="controls">
+    <span>⌕</span>
+    <input id="searchText" type="search"
+      placeholder="Pesquisar pelo nome ou tipo de comida…"
+      aria-label="Pesquisar restaurantes">
+
+    <select id="radius" aria-label="Raio de pesquisa">
+      <option value="1000">Até 1 km</option>
+      <option value="3000" selected>Até 3 km</option>
+      <option value="5000">Até 5 km</option>
+      <option value="10000">Até 10 km</option>
+    </select>
+
+    <button id="locate">⌖ Encontrar perto de mim</button>
   </div>
 
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="eyebrow">O teu guia de sabores</div>
-      <h1>Há sempre uma boa mesa à tua espera.</h1>
-      <p>
-        Descobre restaurantes, cafés e sabores perto de ti.
-        Encontra um novo favorito e deixa que a próxima refeição
-        seja uma boa surpresa.
-      </p>
-    </div>
-  </section>
+  <div id="status" role="status">
+    Seleciona “Encontrar perto de mim” e permite a localização no navegador.
+  </div>
 
-  <main>
-    <div class="kicker">Explora à tua volta</div>
-    <h2>Vamos encontrar uma mesa?</h2>
-    <p class="section-copy">
-      Usamos a tua localização apenas para procurar locais próximos.
-    </p>
+  <div class="kicker">Boas descobertas</div>
+  <h2>Restaurantes por perto</h2>
+  <p class="section-copy">Os resultados são ordenados pela distância, não por classificação de qualidade.</p>
 
-    <div class="controls">
-      <span aria-hidden="true">⌕</span>
-      <input
-        id="searchText"
-        type="search"
-        placeholder="Pesquisar pelo nome ou tipo de comida…"
-        aria-label="Pesquisar restaurantes"
-      >
-
-      <select id="radius" aria-label="Raio de pesquisa">
-        <option value="1000">Até 1 km</option>
-        <option value="3000" selected>Até 3 km</option>
-        <option value="5000">Até 5 km</option>
-        <option value="10000">Até 10 km</option>
-      </select>
-
-      <button id="locate">⌖ Encontrar perto de mim</button>
-    </div>
-
-    <div id="status" role="status">
-      Seleciona “Encontrar perto de mim” e permite a localização no navegador.
-    </div>
-
-    <div class="kicker">Boas descobertas</div>
-    <h2>Restaurantes por perto</h2>
-    <p class="section-copy">
-      Os resultados são ordenados pela distância, não por classificação de qualidade.
-    </p>
-
-    <div class="content-grid">
-      <section class="panel">
-        <div class="panel-head">
-          <h3>À tua volta</h3>
-          <span>Mapa interativo</span>
-        </div>
-        <div id="map" aria-label="Mapa dos restaurantes"></div>
-      </section>
-
-      <section id="results" aria-live="polite">
-        <div class="empty">
-          <strong>A tua próxima descoberta começa aqui.</strong>
-          Quando procurares, os restaurantes e cafés encontrados vão aparecer aqui.
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <section class="features">
-    <div class="features-inner">
-      <div class="feature">
-        <span class="feature-icon">✧</span>
-        <div>
-          <strong>Descobre por perto</strong>
-          <small>Encontra locais na tua zona.</small>
-        </div>
+  <div class="content-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <h3>À tua volta</h3>
+        <span>Globo interativo</span>
       </div>
+      <div id="map" aria-label="Globo e mapa dos restaurantes"></div>
+    </section>
 
-      <div class="feature">
-        <span class="feature-icon">⌖</span>
-        <div>
-          <strong>Localização inteligente</strong>
-          <small>Vê os resultados no mapa.</small>
-        </div>
+    <section id="results" aria-live="polite">
+      <div class="empty">
+        <strong>A tua próxima descoberta começa aqui.</strong>
+        Quando procurares, os restaurantes e cafés encontrados vão aparecer aqui.
       </div>
+    </section>
+  </div>
+</main>
 
-      <div class="feature">
-        <span class="feature-icon">♡</span>
-        <div>
-          <strong>Escolhe com confiança</strong>
-          <small>Consulta detalhes e indicações.</small>
-        </div>
-      </div>
+<section class="features">
+  <div class="features-inner">
+    <div class="feature">
+      <span class="feature-icon">✧</span>
+      <div><strong>Descobre por perto</strong><small>Encontra locais na tua zona.</small></div>
     </div>
-  </section>
+    <div class="feature">
+      <span class="feature-icon">⌖</span>
+      <div><strong>Localização inteligente</strong><small>Vê os resultados no mapa.</small></div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">♡</span>
+      <div><strong>Escolhe com confiança</strong><small>Consulta detalhes e indicações.</small></div>
+    </div>
+  </div>
+</section>
 
-  <footer>
-    Os locais são obtidos a partir do OpenStreetMap. A ordenação é feita por
-    proximidade e não representa uma classificação de qualidade nem inclui
-    avaliações verificadas. Os resultados dependem dos dados disponíveis na
-    zona. A localização é pedida pelo navegador e só é usada para esta pesquisa.
-  </footer>
+<footer>
+  Os locais são obtidos a partir do OpenStreetMap. A ordenação é feita por proximidade e não representa uma classificação de qualidade nem inclui avaliações verificadas. Os resultados dependem dos dados disponíveis na zona. A localização é pedida pelo navegador e só é usada para esta pesquisa.
+</footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.js"></script>
 
-  <script>
-    const map = L.map('map').setView([39.5572, -7.8537], 6);
+<script>
+(function(){
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
+'use strict';
 
-    const markers = L.layerGroup().addTo(map);
+const statusEl = document.getElementById('status');
+const resultsEl = document.getElementById('results');
+const locateBtn = document.getElementById('locate');
+const searchInput = document.getElementById('searchText');
+const radiusSelect = document.getElementById('radius');
 
-    let userMarker = null;
-    let lastPosition = null;
-    let allPlaces = [];
+let lastPosition = null;
+let allPlaces = [];
+let markers = [];
+let userMarker = null;
+let searching = false;
+let searchCache = new Map();
 
-    const statusEl = document.getElementById('status');
-    const resultsEl = document.getElementById('results');
-    const locateBtn = document.getElementById('locate');
-    const searchInput = document.getElementById('searchText');
-    const radiusSelect = document.getElementById('radius');
+const endpoints = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://ovp.dresel.systems/api/interpreter'
+];
 
-    const endpoints = [
-      'https://overpass-api.de/api/interpreter',
-      'https://overpass.kumi.systems/api/interpreter',
-      'https://overpass.private.coffee/api/interpreter',
-      'https://ovp.dresel.systems/api/interpreter'
-    ];
+function showStatus(message){
+  statusEl.textContent = message;
+}
 
-    function esc(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[char]));
-    }
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[char]));
+}
 
-    function distance(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const rad = Math.PI / 180;
-      const x = (lat2 - lat1) * rad;
-      const y = (lon2 - lon1) * rad;
+function distance(lat1,lon1,lat2,lon2){
+  const R = 6371000;
+  const rad = Math.PI / 180;
+  const dLat = (lat2-lat1)*rad;
+  const dLon = (lon2-lon1)*rad;
 
-      const a =
-        Math.sin(x / 2) ** 2 +
-        Math.cos(lat1 * rad) *
-        Math.cos(lat2 * rad) *
-        Math.sin(y / 2) ** 2;
+  const a =
+    Math.sin(dLat/2)**2 +
+    Math.cos(lat1*rad) *
+    Math.cos(lat2*rad) *
+    Math.sin(dLon/2)**2;
 
-      return 2 * R * Math.asin(Math.sqrt(a));
-    }
+  return 2*R*Math.asin(Math.sqrt(a));
+}
 
-    function fmt(metres) {
-      return metres < 1000
-        ? `${Math.round(metres)} m`
-        : `${(metres / 1000).toFixed(1).replace('.', ',')} km`;
-    }
+function formatDistance(metres){
+  return metres < 1000
+    ? `${Math.round(metres)} m`
+    : `${(metres/1000).toFixed(1).replace('.',',')} km`;
+}
 
-    function googleUrl(name, lat, lon) {
-      const query = `${name} ${lat},${lon}`;
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-    }
+function googleMapsUrl(name,lat,lon){
+  const query = encodeURIComponent(`${name} ${lat},${lon}`);
+  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+}
 
-    function reviewsUrl(name, lat, lon) {
-      return googleUrl(name, lat, lon);
-    }
+function isClosed(tags){
+  const yes = value =>
+    ['yes','true','1'].includes(String(value||'').toLowerCase());
 
-    function directionsUrl(lat, lon) {
-      if (!lastPosition) return '#';
+  const state = String(tags.status||'').toLowerCase();
 
-      return `https://www.openstreetmap.org/directions?from=${lastPosition.lat},${lastPosition.lon}&to=${lat},${lon}`;
-    }
+  return yes(tags.closed) ||
+    yes(tags.disused) ||
+    yes(tags.abandoned) ||
+    yes(tags.permanently_closed) ||
+    ['closed','abandoned','disused'].includes(state) ||
+    !!tags['disused:amenity'] ||
+    !!tags['abandoned:amenity'] ||
+    !!tags['was:amenity'] ||
+    !!tags.end_date;
+}
 
-    function isClosed(tags) {
-      const yes = value =>
-        ['yes', 'true', '1'].includes(String(value || '').toLowerCase());
+/* Inicializar o mapa */
+if(typeof maplibregl === 'undefined'){
+  showStatus('Não foi possível carregar o mapa. Verifica a ligação à internet e tenta atualizar a página.');
+  return;
+}
 
-      const state = String(tags.status || '').toLowerCase();
-
-      return (
-        yes(tags.closed) ||
-        yes(tags.disused) ||
-        yes(tags.abandoned) ||
-        yes(tags.permanently_closed) ||
-        yes(tags['permanently-closed']) ||
-        ['closed', 'abandoned', 'disused'].includes(state) ||
-        !!tags['disused:amenity'] ||
-        !!tags['abandoned:amenity'] ||
-        !!tags['was:amenity']
-      );
-    }
-
-    async function getPlaces(query) {
-      let lastError = null;
-
-      for (const endpoint of endpoints) {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 18000);
-
-        try {
-          statusEl.textContent = 'A procurar locais próximos…';
-
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-            },
-            body: new URLSearchParams({ data: query }),
-            signal: controller.signal
-          });
-
-          if (!response.ok) {
-            throw new Error(`Servidor respondeu com erro ${response.status}`);
-          }
-
-          const data = await response.json();
-
-          if (!data || !Array.isArray(data.elements)) {
-            throw new Error('Resposta de pesquisa inválida.');
-          }
-
-          return data;
-
-        } catch (error) {
-          lastError = error;
-        } finally {
-          clearTimeout(timeout);
-        }
+const map = new maplibregl.Map({
+  container:'map',
+  style:{
+    version:8,
+    sources:{
+      osm:{
+        type:'raster',
+        tiles:[
+          'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+        ],
+        tileSize:256,
+        attribution:'© OpenStreetMap contributors'
       }
+    },
+    layers:[{
+      id:'osm-tiles',
+      type:'raster',
+      source:'osm',
+      minzoom:0,
+      maxzoom:19
+    }]
+  },
+  center:[-7.8537,39.5572],
+  zoom:2,
+  projection:{type:'globe'},
+  renderWorldCopies:false
+});
 
-      throw lastError || new Error('Não foi possível contactar os servidores.');
-    }
+map.addControl(new maplibregl.NavigationControl(),'top-right');
 
-    function renderPlaces() {
-      const term = searchInput.value.trim().toLocaleLowerCase('pt-PT');
+map.on('style.load',()=>{
+  map.setProjection({type:'globe'});
+  map.setRenderWorldCopies(false);
+});
 
-      const places = allPlaces.filter(place =>
-        !term ||
-        `${place.name} ${place.kind} ${place.tags.cuisine || ''}`
-          .toLocaleLowerCase('pt-PT')
-          .includes(term)
-      );
+map.on('error',event=>{
+  if(event && event.error){
+    console.warn('Erro do mapa:',event.error);
+  }
+});
 
-      resultsEl.innerHTML = '';
+/* Marcadores */
+function clearMarkers(){
+  markers.forEach(marker=>marker.remove());
+  markers = [];
 
-      if (!places.length) {
-        resultsEl.innerHTML = `
-          <div class="empty">
-            <strong>Não encontrámos resultados.</strong>
-            Experimenta outra palavra ou aumenta o raio de pesquisa.
-          </div>
-        `;
-        return;
-      }
+  if(userMarker){
+    userMarker.remove();
+    userMarker = null;
+  }
+}
 
-      places.forEach(place => {
-        const address = [
-          place.tags['addr:street'],
-          place.tags['addr:housenumber'],
-          place.tags['addr:city']
-        ].filter(Boolean).join(', ');
+function addUserMarker(lat,lon){
+  const element = document.createElement('div');
 
-        const card = document.createElement('article');
-        card.className = 'card';
+  element.style.cssText =
+    'width:18px;height:18px;border:3px solid white;' +
+    'border-radius:50%;background:#b96845;' +
+    'box-shadow:0 1px 8px #3338;';
 
-        card.innerHTML = `
-          <div>
-            <h3>${esc(place.name)}</h3>
+  userMarker = new maplibregl.Marker({element})
+    .setLngLat([lon,lat])
+    .setPopup(new maplibregl.Popup({offset:20}).setText('Estás aqui'))
+    .addTo(map);
+}
 
-            <div class="meta">
-              ${esc(address || place.tags.cuisine || 'Morada não disponível')}
-            </div>
+function addPlaceMarker(place){
+  const popupContent = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = place.name;
 
-            <span class="tag">
-              ${esc(String(place.kind).replaceAll('_', ' '))}
-            </span>
+  const detail = document.createElement('div');
+  detail.textContent = formatDistance(place.dist);
 
-            <div class="links">
-              <a target="_blank" rel="noopener noreferrer"
-                 href="${googleUrl(place.name, place.lat, place.lon)}">
-                Ver no Google Maps ↗
-              </a>
+  popupContent.appendChild(name);
+  popupContent.appendChild(detail);
 
-              <a target="_blank" rel="noopener noreferrer"
-                 href="${reviewsUrl(place.name, place.lat, place.lon)}">
-                ⭐ Ver avaliações
-              </a>
+  const popup = new maplibregl.Popup({offset:25})
+    .setDOMContent(popupContent);
 
-              <a target="_blank" rel="noopener noreferrer"
-                 href="${directionsUrl(place.lat, place.lon)}">
-                Como chegar ↗
-              </a>
-            </div>
-          </div>
+  const marker = new maplibregl.Marker({color:'#263f32'})
+    .setLngLat([place.lon,place.lat])
+    .setPopup(popup)
+    .addTo(map);
 
-          <div class="distance">${fmt(place.dist)}</div>
-        `;
+  place.marker = marker;
+  markers.push(marker);
+}
 
-        card.addEventListener('mouseenter', () => {
-          if (place.marker) place.marker.openPopup();
-        });
+/* Pesquisa nos servidores Overpass */
+async function getPlaces(query,cacheKey){
+  const cached = searchCache.get(cacheKey);
 
-        card.addEventListener('click', event => {
-          if (event.target.closest('a')) return;
+  if(cached && Date.now()-cached.time < 180000){
+    return cached.data;
+  }
 
-          map.setView([place.lat, place.lon], 16);
+  let lastError = null;
 
-          if (place.marker) place.marker.openPopup();
-        });
+  for(let i=0;i<endpoints.length;i++){
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(),20000);
 
-        resultsEl.appendChild(card);
+    showStatus(`A procurar locais… tentativa ${i+1} de ${endpoints.length}.`);
+
+    try{
+      const response = await fetch(endpoints[i],{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'
+        },
+        body:new URLSearchParams({data:query}),
+        signal:controller.signal
       });
-    }
 
-    async function search(lat, lon) {
-      const radius = Number(radiusSelect.value);
-
-      lastPosition = { lat, lon };
-      statusEl.textContent = 'A procurar restaurantes e cafés…';
-      locateBtn.disabled = true;
-
-      markers.clearLayers();
-      allPlaces = [];
-
-      if (userMarker) {
-        map.removeLayer(userMarker);
+      if(!response.ok){
+        throw new Error(`Resposta do servidor: ${response.status}`);
       }
 
-      userMarker = L.marker([lat, lon])
-        .addTo(map)
-        .bindPopup('Estás aqui');
+      const data = await response.json();
 
-      const query = `[out:json][timeout:18];
+      if(!data || !Array.isArray(data.elements)){
+        throw new Error('Resposta de pesquisa inválida.');
+      }
+
+      searchCache.set(cacheKey,{
+        time:Date.now(),
+        data
+      });
+
+      return data;
+
+    }catch(error){
+      lastError = error;
+      console.warn('Servidor de pesquisa indisponível:',endpoints[i],error);
+
+      if(i < endpoints.length-1){
+        await new Promise(resolve=>setTimeout(resolve,900));
+      }
+
+    }finally{
+      clearTimeout(timeout);
+    }
+  }
+
+  throw lastError || new Error('Nenhum servidor respondeu.');
+}
+
+/* Mostrar cartões */
+function renderPlaces(){
+  const term = searchInput.value
+    .trim()
+    .toLocaleLowerCase('pt-PT');
+
+  const places = allPlaces.filter(place=>{
+    const text = [
+      place.name,
+      place.kind,
+      place.tags.cuisine || ''
+    ].join(' ').toLocaleLowerCase('pt-PT');
+
+    return !term || text.includes(term);
+  });
+
+  resultsEl.innerHTML = '';
+
+  allPlaces.forEach(place=>{
+    if(!place.marker) return;
+
+    const visible = places.includes(place);
+
+    if(visible){
+      place.marker.addTo(map);
+    }else{
+      place.marker.remove();
+    }
+  });
+
+  if(!places.length){
+    resultsEl.innerHTML =
+      '<div class="empty"><strong>Não encontrámos resultados.</strong>' +
+      'Experimenta outra palavra ou aumenta o raio de pesquisa.</div>';
+    return;
+  }
+
+  places.forEach(place=>{
+    const address = [
+      place.tags['addr:street'],
+      place.tags['addr:housenumber'],
+      place.tags['addr:city']
+    ].filter(Boolean).join(', ');
+
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <div>
+        <h3>${escapeHTML(place.name)}</h3>
+        <div class="meta">${escapeHTML(address || place.tags.cuisine || 'Morada não disponível')}</div>
+        <span class="tag">${escapeHTML(place.kind.replaceAll('_',' '))}</span>
+        <div class="links">
+          <a target="_blank" rel="noopener noreferrer"
+             href="${googleMapsUrl(place.name,place.lat,place.lon)}">
+             Ver no Google Maps ↗
+          </a>
+          <a target="_blank" rel="noopener noreferrer"
+             href="${googleMapsUrl(place.name,place.lat,place.lon)}">
+             ⭐ Ver avaliações
+          </a>
+        </div>
+      </div>
+      <div class="distance">${formatDistance(place.dist)}</div>
+    `;
+
+    card.addEventListener('mouseenter',()=>{
+      if(place.marker){
+        place.marker.getPopup().addTo(map);
+      }
+    });
+
+    card.addEventListener('mouseleave',()=>{
+      if(place.marker){
+        place.marker.getPopup().remove();
+      }
+    });
+
+    card.addEventListener('click',event=>{
+      if(event.target.closest('a')) return;
+
+      map.flyTo({
+        center:[place.lon,place.lat],
+        zoom:15
+      });
+
+      if(place.marker){
+        place.marker.getPopup().addTo(map);
+      }
+    });
+
+    resultsEl.appendChild(card);
+  });
+}
+
+/* Pesquisar restaurantes */
+async function search(lat,lon){
+  if(searching) return;
+
+  searching = true;
+  locateBtn.disabled = true;
+
+  lastPosition = {lat,lon};
+
+  clearMarkers();
+  allPlaces = [];
+
+  resultsEl.innerHTML =
+    '<div class="empty"><strong>A procurar descobertas…</strong>Estamos a consultar os dados disponíveis na tua zona.</div>';
+
+  addUserMarker(lat,lon);
+
+  const radius = Number(radiusSelect.value);
+
+  const cacheKey = [
+    lat.toFixed(3),
+    lon.toFixed(3),
+    radius
+  ].join(':');
+
+  const query = `
+[out:json][timeout:25];
 (
-  nwr["amenity"~"restaurant|fast_food|cafe|food_court"]
-    ["disused"!~"^(yes|true|1)$"]
-    ["abandoned"!~"^(yes|true|1)$"]
-    ["closed"!~"^(yes|true|1)$"]
-    ["permanently_closed"!~"^(yes|true|1)$"]
-    ["disused:amenity"!~"."]
-    ["abandoned:amenity"!~"."]
-    ["was:amenity"!~"."]
-    (around:${radius},${lat},${lon});
+  nwr["amenity"~"^(restaurant|fast_food|cafe|food_court)$"]
+  ["disused"!~"^(yes|true|1)$"]
+  ["abandoned"!~"^(yes|true|1)$"]
+  ["closed"!~"^(yes|true|1)$"]
+  ["permanently_closed"!~"^(yes|true|1)$"]
+  ["disused:amenity"!~"."]
+  ["abandoned:amenity"!~"."]
+  ["was:amenity"!~"."]
+  (around:${radius},${lat},${lon});
 );
-out center tags qt;`;
+out center tags;
+`;
 
-      try {
-        const data = await getPlaces(query);
+  try{
+    const data = await getPlaces(query,cacheKey);
 
-        allPlaces = data.elements.map(place => {
-          const placeLat = place.lat ?? place.center?.lat;
-          const placeLon = place.lon ?? place.center?.lon;
-          const tags = place.tags ?? {};
+    allPlaces = data.elements.map(element=>{
+      const placeLat = element.lat ?? element.center?.lat;
+      const placeLon = element.lon ?? element.center?.lon;
+      const tags = element.tags ?? {};
 
-          return {
-            ...place,
-            lat: placeLat,
-            lon: placeLon,
-            tags,
-            name: tags.name || tags['name:pt'] || 'Local sem nome',
-            kind: tags.amenity || 'restaurante',
-            dist: distance(lat, lon, placeLat, placeLon)
-          };
-        }).filter(place =>
-          Number.isFinite(place.lat) &&
-          Number.isFinite(place.lon) &&
-          !isClosed(place.tags)
-        ).sort((a, b) => a.dist - b.dist);
+      return {
+        ...element,
+        lat:placeLat,
+        lon:placeLon,
+        tags,
+        name:tags.name || tags['name:pt'] || 'Local sem nome',
+        kind:tags.cuisine || tags.amenity || 'restaurante',
+        dist:distance(lat,lon,placeLat,placeLon)
+      };
 
-        allPlaces.forEach(place => {
-          place.marker = L.marker([place.lat, place.lon])
-            .addTo(markers)
-            .bindPopup(`<strong>${esc(place.name)}</strong><br>${fmt(place.dist)}`);
-        });
+    }).filter(place=>
+      Number.isFinite(place.lat) &&
+      Number.isFinite(place.lon) &&
+      !isClosed(place.tags)
+    ).sort((a,b)=>a.dist-b.dist);
 
-        if (!allPlaces.length) {
-          resultsEl.innerHTML = `
-            <div class="empty">
-              <strong>Não encontrámos locais neste raio.</strong>
-              Experimenta aumentar a distância de pesquisa.
-            </div>
-          `;
+    if(!allPlaces.length){
+      resultsEl.innerHTML =
+        '<div class="empty"><strong>Não encontrámos locais neste raio.</strong>' +
+        'Experimenta aumentar a distância de pesquisa.</div>';
 
-          statusEl.textContent = 'Não foram encontrados locais nesta área.';
-          map.setView([lat, lon], 14);
-          return;
-        }
-
-        const bounds = L.latLngBounds([
-          [lat, lon],
-          ...allPlaces.map(place => [place.lat, place.lon])
-        ]);
-
-        map.fitBounds(bounds.pad(0.15));
-        userMarker.openPopup();
-
-        renderPlaces();
-
-        statusEl.textContent =
-          `${allPlaces.length} locais encontrados · ordenados por distância.`;
-
-      } catch (error) {
-        console.error('Erro na pesquisa:', error);
-
-        resultsEl.innerHTML = `
-          <div class="empty">
-            <strong>Não foi possível procurar agora.</strong>
-            Os servidores gratuitos de pesquisa podem estar ocupados.
-            Tenta novamente daqui a pouco.
-          </div>
-        `;
-
-        statusEl.textContent = 'A pesquisa falhou ou demorou demasiado.';
-
-      } finally {
-        locateBtn.disabled = false;
-      }
+      showStatus('Não foram encontrados locais nesta área.');
+      map.flyTo({center:[lon,lat],zoom:13});
+      return;
     }
 
-    function locate() {
-      if (!navigator.geolocation) {
-        statusEl.textContent = 'Este navegador não suporta localização.';
-        return;
-      }
+    allPlaces.forEach(addPlaceMarker);
 
-      locateBtn.disabled = true;
-      statusEl.textContent = 'A pedir autorização de localização…';
+    const bounds = new maplibregl.LngLatBounds();
 
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          search(
-            position.coords.latitude,
-            position.coords.longitude
-          );
-        },
+    bounds.extend([lon,lat]);
 
-        error => {
-          locateBtn.disabled = false;
+    allPlaces.forEach(place=>{
+      bounds.extend([place.lon,place.lat]);
+    });
 
-          statusEl.textContent = error.code === 1
-            ? 'A localização não foi autorizada. Permite o acesso nas definições do navegador.'
-            : 'Não foi possível obter a localização. Tenta novamente.';
-        },
+    map.fitBounds(bounds,{
+      padding:55,
+      maxZoom:15,
+      duration:900
+    });
 
-        {
-          enableHighAccuracy: false,
-          timeout: 12000,
-          maximumAge: 120000
-        }
+    renderPlaces();
+
+    showStatus(
+      `${allPlaces.length} locais encontrados · ordenados por distância.`
+    );
+
+  }catch(error){
+    console.error('Erro na pesquisa:',error);
+
+    resultsEl.innerHTML =
+      '<div class="empty"><strong>Não foi possível procurar agora.</strong>' +
+      'Os servidores de pesquisa podem estar ocupados. Espera um pouco e tenta novamente.</div>';
+
+    showStatus('A pesquisa não conseguiu contactar os servidores. Tenta novamente mais tarde.');
+
+  }finally{
+    locateBtn.disabled = false;
+    searching = false;
+  }
+}
+
+/* Pedir localização */
+function locate(){
+  if(searching) return;
+
+  if(!navigator.geolocation){
+    showStatus('Este navegador não suporta localização.');
+    return;
+  }
+
+  locateBtn.disabled = true;
+  showStatus('A pedir autorização de localização…');
+
+  navigator.geolocation.getCurrentPosition(
+    position=>{
+      search(
+        position.coords.latitude,
+        position.coords.longitude
       );
-    }
+    },
+    error=>{
+      locateBtn.disabled = false;
 
-    locateBtn.addEventListener('click', locate);
-    searchInput.addEventListener('input', renderPlaces);
-
-    radiusSelect.addEventListener('change', () => {
-      if (lastPosition) {
-        search(lastPosition.lat, lastPosition.lon);
+      if(error.code === 1){
+        showStatus('A localização não foi autorizada. Permite o acesso nas definições do navegador.');
+      }else if(error.code === 2){
+        showStatus('Não foi possível determinar a localização. Verifica o GPS ou a ligação.');
+      }else{
+        showStatus('A localização demorou demasiado tempo. Tenta novamente.');
       }
-    });
+    },
+    {
+      enableHighAccuracy:false,
+      timeout:15000,
+      maximumAge:120000
+    }
+  );
+}
 
-    window.addEventListener('load', () => {
-      setTimeout(() => map.invalidateSize(), 200);
-    });
-  </script>
+/* Eventos */
+locateBtn.addEventListener('click',locate);
+
+searchInput.addEventListener('input',()=>{
+  renderPlaces();
+});
+
+radiusSelect.addEventListener('change',()=>{
+  if(lastPosition && !searching){
+    search(lastPosition.lat,lastPosition.lon);
+  }
+});
+
+})();
+</script>
 </body>
 </html>
