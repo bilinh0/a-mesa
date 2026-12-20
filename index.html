@@ -1,108 +1,315 @@
+
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#14251f">
-  <title>À Mesa — Restaurantes perto de ti</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>
-    :root{--ink:#17251f;--muted:#718078;--cream:#f6f5ef;--green:#1d6b4d;--lime:#d8f36a;--line:#e6e9e1;--white:#fff}
-    *{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-    header{padding:24px max(22px,calc((100vw - 1120px)/2));background:var(--ink);color:white}
-    .brand{font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--lime)}
-    .hero{max-width:1120px;margin:0 auto;padding:36px 22px 40px}
-    h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:12px 0}
-    .hero p{color:#c4d0c9;max-width:580px;line-height:1.6;margin:0}
-    main{max-width:1120px;margin:0 auto;padding:26px 22px 60px}
-    .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
-    button,.select{border:0;border-radius:14px;padding:13px 17px;font:inherit;font-weight:700}
-    button{background:var(--lime);color:var(--ink);cursor:pointer}
-    button:hover{filter:brightness(.96)} button:disabled{opacity:.55;cursor:wait}
-    .select{background:white;border:1px solid var(--line);color:var(--ink)}
-    #status{color:var(--muted);font-size:14px;min-height:22px;margin:8px 0 18px}
-    .layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
-    #map{height:570px;border-radius:22px;overflow:hidden;background:#e4e9e1;border:1px solid var(--line)}
-    #results{display:grid;gap:12px;align-content:start}
-    .card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;display:grid;grid-template-columns:1fr auto;gap:8px}
-    .card h3{margin:0 0 7px;font-size:18px}.meta{color:var(--muted);font-size:13px;line-height:1.5}
-    .tag{display:inline-block;margin-top:10px;padding:6px 9px;border-radius:99px;background:#eff6e8;color:var(--green);font-size:12px;font-weight:700}
-    .distance{font-size:13px;font-weight:800;color:var(--green);white-space:nowrap}
-    .links{display:flex;gap:14px;margin-top:12px;font-size:13px;font-weight:700}.links a{color:var(--green);text-decoration:none}
-    .empty{background:white;padding:22px;border-radius:18px;color:var(--muted);line-height:1.6}
-    footer{max-width:1120px;margin:auto;padding:0 22px 30px;color:var(--muted);font-size:12px;line-height:1.6}
-    @media(max-width:780px){.layout{grid-template-columns:1fr}#map{height:350px}.hero{padding-top:28px}.toolbar{align-items:stretch}button,.select{width:100%}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263f32">
+<meta name="description" content="Descobre restaurantes e cafés perto de ti com o À Mesa.">
+<title>À Mesa — Descobre. Saboreia. Repete.</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --green:#263f32;--deep:#192d24;--cream:#f4ecdc;
+  --paper:#fffaf0;--terra:#b96845;--gold:#d5b36c;
+  --ink:#283329;--muted:#77776b;--line:#e6dcc9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);
+font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:var(--deep);color:var(--cream)}
+.nav{max-width:1180px;margin:auto;padding:17px 24px;
+display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand-mark{width:46px;height:46px;border:1px solid var(--gold);
+border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}
+.brand-name{font:30px Georgia,serif}
+.brand-tag{display:block;font-size:10px;letter-spacing:1.5px;
+text-transform:uppercase;color:#d9cdb5;margin-top:5px}
+.nav-note{font-size:13px;color:#e3d8c4}
+.hero{background:linear-gradient(110deg,#192d24,#263f32 65%,#55513a);color:var(--cream)}
+.hero-inner{max-width:1180px;margin:auto;padding:65px 24px}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;
+letter-spacing:2px;text-transform:uppercase}
+h1{font:500 clamp(42px,6.6vw,76px)/.99 Georgia,serif;
+letter-spacing:-2px;max-width:760px;margin:20px 0}
+.hero p{max-width:590px;color:#e0ddcf;line-height:1.75}
+main{max-width:1180px;margin:auto;padding:36px 24px 58px}
+.kicker{color:var(--terra);font-size:10px;font-weight:800;
+letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+h2{font:500 clamp(27px,4vw,36px) Georgia,serif;color:var(--green);margin:0}
+.section-copy{font-size:13px;color:var(--muted);margin:7px 0 20px}
+.controls{background:var(--paper);border:1px solid var(--line);
+border-radius:18px;padding:15px;display:flex;align-items:center;
+gap:12px;box-shadow:0 10px 28px #30302012;margin-bottom:12px}
+input,select,button{font:inherit}
+input{flex:1;min-width:120px;border:0;outline:0;background:transparent;padding:12px}
+select{border:1px solid var(--line);background:white;color:var(--ink);
+border-radius:12px;padding:12px}
+button{border:0;border-radius:13px;background:var(--green);
+color:var(--paper);padding:14px 18px;font-weight:750;cursor:pointer}
+button:hover{background:var(--deep)}
+button:disabled{opacity:.55;cursor:wait}
+#status{min-height:24px;color:var(--muted);font-size:13px;margin:10px 3px 23px}
+.content-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);
+border-radius:20px;overflow:hidden}
+.panel-head{padding:18px 20px 13px;display:flex;justify-content:space-between}
+.panel-head h3{font:21px Georgia,serif;color:var(--green);margin:0}
+.panel-head span{font-size:11px;color:var(--muted)}
+#map{height:530px;background:#e6e5d7}
+#results{display:grid;gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);
+border-radius:17px;padding:17px;display:grid;
+grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.card h3{font:21px Georgia,serif;color:var(--green);margin:0 0 6px}
+.meta{color:var(--muted);font-size:12px;line-height:1.55}
+.tag{display:inline-block;margin-top:10px;padding:6px 10px;
+border-radius:99px;background:#e9eddf;color:var(--green);
+font-size:11px;font-weight:750}
+.distance{font-size:12px;font-weight:800;color:var(--terra);white-space:nowrap}
+.links{display:flex;gap:15px;flex-wrap:wrap;margin-top:13px;font-size:12px;font-weight:750}
+.links a{color:var(--green);text-decoration:none;border-bottom:1px solid #c5b994}
+.empty{background:var(--paper);border:1px dashed #d7cbb4;
+padding:24px;border-radius:17px;color:var(--muted);line-height:1.65;font-size:14px}
+.empty strong{display:block;color:var(--green);font:20px Georgia,serif;margin-bottom:6px}
+.features{background:var(--green);color:var(--cream);padding:26px 24px}
+.features-inner{max-width:1180px;margin:auto;display:grid;
+grid-template-columns:repeat(3,1fr);gap:22px}
+.feature{display:flex;gap:13px;align-items:center}
+.feature-icon{color:var(--gold);font-size:25px}
+.feature strong{display:block;font:16px Georgia,serif}
+.feature small{display:block;color:#d2d2c2;font-size:11px;margin-top:4px}
+footer{max-width:1180px;margin:auto;padding:22px 24px 30px;
+color:var(--muted);font-size:11px;line-height:1.7}
+@media(max-width:850px){
+.content-grid{grid-template-columns:1fr}
+#map{height:390px}
+.features-inner{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+.nav{padding:14px 18px}.nav-note{display:none}
+.hero-inner{padding:48px 20px}
+main{padding:28px 16px 42px}
+.controls{flex-wrap:wrap}
+input{flex-basis:100%}
+select{flex:1}
+button{flex:1}
+#map{height:340px}
+}
+</style>
 </head>
 <body>
-<header>
-  <div class="hero">
-    <div class="brand">À Mesa · Descobre por perto</div>
-    <h1>Há algo bom<br>mesmo aqui ao lado.</h1>
-    <p>Encontra restaurantes perto de ti, vê-os no mapa e abre indicações para lá chegar.</p>
-  </div>
-</header>
+
+<div class="topbar">
+<nav class="nav">
+<a class="brand" href="#">
+<span class="brand-mark">♧</span>
+<span><span class="brand-name">À Mesa</span>
+<span class="brand-tag">Descobre. Saboreia. Repete.</span></span>
+</a>
+<span class="nav-note">Bons sabores, mesmo aqui ao lado.</span>
+</nav>
+</div>
+
+<section class="hero">
+<div class="hero-inner">
+<div class="eyebrow">O teu guia de sabores</div>
+<h1>Há sempre uma boa mesa à tua espera.</h1>
+<p>Descobre restaurantes, cafés e sabores perto de ti.
+Encontra um novo favorito e deixa que a próxima refeição
+seja uma boa surpresa.</p>
+</div>
+</section>
+
 <main>
-  <div class="toolbar">
-    <button id="locate">⌖ Encontrar restaurantes perto de mim</button>
-    <select class="select" id="radius" aria-label="Raio de pesquisa">
-      <option value="1000">Até 1 km</option><option value="3000" selected>Até 3 km</option><option value="5000">Até 5 km</option><option value="10000">Até 10 km</option>
-    </select>
-  </div>
-  <div id="status" role="status">Permite o acesso à localização para procurar restaurantes na tua zona.</div>
-  <div class="layout">
-    <div id="map" aria-label="Mapa dos restaurantes"></div>
-    <section id="results" aria-live="polite">
-      <div class="empty">Os restaurantes vão aparecer aqui, ordenados pela distância. Seleciona “Encontrar restaurantes perto de mim” para começar.</div>
-    </section>
-  </div>
+<div class="kicker">Explora à tua volta</div>
+<h2>Vamos encontrar uma mesa?</h2>
+<p class="section-copy">Usamos a tua localização apenas para procurar locais próximos.</p>
+
+<div class="controls">
+<span>⌕</span>
+<input id="searchText" type="search" placeholder="Pesquisar pelo nome ou tipo de comida…" aria-label="Pesquisar restaurantes">
+<select id="radius" aria-label="Raio de pesquisa">
+<option value="1000">Até 1 km</option>
+<option value="3000" selected>Até 3 km</option>
+<option value="5000">Até 5 km</option>
+<option value="10000">Até 10 km</option>
+</select>
+<button id="locate">⌖ Encontrar perto de mim</button>
+</div>
+
+<div id="status" role="status">Seleciona “Encontrar perto de mim” e permite a localização no navegador.</div>
+
+<div class="kicker">Boas descobertas</div>
+<h2>Restaurantes por perto</h2>
+<p class="section-copy">Os resultados são ordenados pela distância, não por classificação de qualidade.</p>
+
+<div class="content-grid">
+<section class="panel">
+<div class="panel-head"><h3>À tua volta</h3><span>Mapa interativo</span></div>
+<div id="map" aria-label="Mapa dos restaurantes"></div>
+</section>
+<section id="results" aria-live="polite">
+<div class="empty"><strong>A tua próxima descoberta começa aqui.</strong>
+Quando procurares, os restaurantes e cafés encontrados vão aparecer aqui.</div>
+</section>
+</div>
 </main>
+
+<section class="features">
+<div class="features-inner">
+<div class="feature"><span class="feature-icon">✧</span><div><strong>Descobre por perto</strong><small>Encontra locais na tua zona.</small></div></div>
+<div class="feature"><span class="feature-icon">⌖</span><div><strong>Localização inteligente</strong><small>Vê os resultados no mapa.</small></div></div>
+<div class="feature"><span class="feature-icon">♡</span><div><strong>Escolhe com confiança</strong><small>Consulta detalhes e indicações.</small></div></div>
+</div>
+</section>
+
 <footer>
-  Os locais são obtidos a partir do OpenStreetMap. A ordenação inicial é por proximidade — não representa uma classificação de qualidade nem inclui avaliações verificadas. Os resultados dependem dos dados disponíveis na zona. A localização é pedida pelo navegador e só é usada para esta pesquisa.
+Os locais são obtidos a partir do OpenStreetMap. A ordenação é feita por proximidade e não representa uma classificação de qualidade nem inclui avaliações verificadas. Os resultados dependem dos dados disponíveis na zona. A localização é pedida pelo navegador e só é usada para esta pesquisa.
 </footer>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const map = L.map('map').setView([39.5572,-7.8537],6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-let markers = L.layerGroup().addTo(map), userMarker;
-const statusEl=document.getElementById('status'), resultsEl=document.getElementById('results'), locateBtn=document.getElementById('locate');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function distance(a,b,c,d){const R=6371e3,p=Math.PI/180, x=(c-a)*p,y=(d-b)*p;const q=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
-function fmt(m){return m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(1).replace('.',',')} km`}
-function googleUrl(name,lat,lon){return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' restaurant')}&query_place_id=&center=${lat}%2C${lon}`}
+const map=L.map('map').setView([39.5572,-7.8537],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,attribution:'&copy; OpenStreetMap'
+}).addTo(map);
+
+const markers=L.layerGroup().addTo(map);
+let userMarker=null,lastPosition=null,allPlaces=[];
+const statusEl=document.getElementById('status');
+const resultsEl=document.getElementById('results');
+const locateBtn=document.getElementById('locate');
+const searchInput=document.getElementById('searchText');
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+function distance(a,b,c,d){
+const R=6371e3,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
+const q=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;
+return 2*R*Math.asin(Math.sqrt(q));
+}
+function fmt(m){
+return m<1000?`${Math.round(m)} m`:
+`${(m/1000).toFixed(1).replace('.',',')} km`;
+}
+function googleUrl(name,lat,lon){
+return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' restaurant '+lat+','+lon)}`;
+}
+
+function renderPlaces(){
+const term=searchInput.value.trim().toLocaleLowerCase('pt-PT');
+const places=allPlaces.filter(p=>
+!term||`${p.name} ${p.kind} ${p.tags.cuisine||''}`
+.toLocaleLowerCase('pt-PT').includes(term)
+);
+resultsEl.innerHTML='';
+if(!places.length){
+resultsEl.innerHTML='<div class="empty"><strong>Não encontrámos resultados.</strong>Experimenta outra palavra ou aumenta o raio de pesquisa.</div>';
+return;
+}
+places.forEach(p=>{
+const address=[
+p.tags['addr:street'],p.tags['addr:housenumber'],p.tags['addr:city']
+].filter(Boolean).join(', ');
+const card=document.createElement('article');
+card.className='card';
+card.innerHTML=`<div>
+<h3>${esc(p.name)}</h3>
+<div class="meta">${esc(address||p.tags.cuisine||'Morada não disponível')}</div>
+<span class="tag">${esc(p.kind.replaceAll('_',' '))}</span>
+<div class="links">
+<a target="_blank" rel="noopener noreferrer" href="${googleUrl(p.name,p.lat,p.lon)}">Ver no Google Maps ↗</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?from=${lastPosition.lat},${lastPosition.lon}&to=${p.lat},${p.lon}">Como chegar ↗</a>
+</div></div><div class="distance">${fmt(p.dist)}</div>`;
+card.addEventListener('mouseenter',()=>p.marker.openPopup());
+card.addEventListener('click',()=>{
+map.setView([p.lat,p.lon],16);p.marker.openPopup();
+});
+resultsEl.appendChild(card);
+});
+}
+
 async function search(lat,lon){
-  const radius=Number(document.getElementById('radius').value);
-  statusEl.textContent='A procurar restaurantes…';locateBtn.disabled=true;markers.clearLayers();
-  if(userMarker)map.removeLayer(userMarker);
-  userMarker=L.marker([lat,lon]).addTo(map).bindPopup('Estás aqui').openPopup();
-  const query=`[out:json][timeout:25];(node["amenity"~"restaurant|fast_food|cafe|food_court"](around:${radius},${lat},${lon});way["amenity"~"restaurant|fast_food|cafe|food_court"](around:${radius},${lat},${lon}););out center tags;`;
-  try{
-    const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:query});
-    if(!response.ok)throw new Error('O serviço de pesquisa não respondeu.');
-    const data=await response.json();
-    const places=data.elements.map(p=>{const y=p.lat??p.center?.lat,x=p.lon??p.center?.lon,t=p.tags??{};return {...p,lat:y,lon:x,name:t.name||t['name:pt']||'Restaurante sem nome',kind:t.cuisine||t.amenity||'restaurante',dist:distance(lat,lon,y,x)}}).filter(p=>p.lat&&p.lon).sort((a,b)=>a.dist-b.dist);
-    resultsEl.innerHTML='';
-    if(!places.length){resultsEl.innerHTML='<div class="empty">Não encontrei locais mapeados neste raio. Experimenta aumentar a distância.</div>';statusEl.textContent='Não foram encontrados restaurantes nesta área.';return}
-    places.forEach((p,i)=>{
-      const marker=L.marker([p.lat,p.lon]).addTo(markers).bindPopup(`<strong>${esc(p.name)}</strong><br>${fmt(p.dist)}`);
-      const address=[p.tags['addr:street'],p.tags['addr:housenumber'],p.tags['addr:city']].filter(Boolean).join(', ');
-      const card=document.createElement('article');card.className='card';
-      card.innerHTML=`<div><h3>${esc(p.name)}</h3><div class="meta">${esc(address||p.tags.cuisine||'Morada não disponível')}</div><span class="tag">${esc(p.kind.replaceAll('_',' '))}</span><div class="links"><a target="_blank" rel="noopener" href="${googleUrl(p.name,p.lat,p.lon)}">Ver avaliações e detalhes ↗</a><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?from=${lat},${lon}&to=${p.lat},${p.lon}">Como chegar ↗</a></div></div><div class="distance">${fmt(p.dist)}</div>`;
-      card.addEventListener('mouseenter',()=>marker.openPopup());card.addEventListener('click',()=>{map.setView([p.lat,p.lon],16);marker.openPopup()});
-      resultsEl.appendChild(card);
-    });
-    const bounds=L.latLngBounds([[lat,lon],...places.map(p=>[p.lat,p.lon])]);map.fitBounds(bounds.pad(.15));
-    statusEl.textContent=`${places.length} locais encontrados · ordenados por distância.`;
-  }catch(e){resultsEl.innerHTML='<div class="empty">Não foi possível obter resultados agora. Verifica a ligação à internet e tenta novamente.</div>';statusEl.textContent=e.message}
-  finally{locateBtn.disabled=false}
+const radius=Number(document.getElementById('radius').value);
+lastPosition={lat,lon};
+statusEl.textContent='A procurar restaurantes e cafés…';
+locateBtn.disabled=true;
+markers.clearLayers();
+allPlaces=[];
+if(userMarker)map.removeLayer(userMarker);
+userMarker=L.marker([lat,lon]).addTo(map).bindPopup('Estás aqui');
+
+const query=`[out:json][timeout:25];(node["amenity"~"restaurant|fast_food|cafe|food_court"](around:${radius},${lat},${lon});way["amenity"~"restaurant|fast_food|cafe|food_court"](around:${radius},${lat},${lon}););out center tags;`;
+
+try{
+const response=await fetch('https://overpass-api.de/api/interpreter',{
+method:'POST',body:query
+});
+if(!response.ok)throw new Error('O serviço de pesquisa não respondeu.');
+const data=await response.json();
+
+allPlaces=data.elements.map(p=>{
+const y=p.lat??p.center?.lat,x=p.lon??p.center?.lon,t=p.tags??{};
+return {...p,lat:y,lon:x,tags:t,
+name:t.name||t['name:pt']||'Local sem nome',
+kind:t.cuisine||t.amenity||'restaurante',
+dist:distance(lat,lon,y,x)};
+}).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon))
+.sort((a,b)=>a.dist-b.dist);
+
+allPlaces.forEach(p=>{
+p.marker=L.marker([p.lat,p.lon]).addTo(markers)
+.bindPopup(`<strong>${esc(p.name)}</strong><br>${fmt(p.dist)}`);
+});
+
+if(!allPlaces.length){
+resultsEl.innerHTML='<div class="empty"><strong>Não encontrámos locais neste raio.</strong>Experimenta aumentar a distância de pesquisa.</div>';
+statusEl.textContent='Não foram encontrados restaurantes nesta área.';
+map.setView([lat,lon],14);
+return;
 }
-function locate(){if(!navigator.geolocation){statusEl.textContent='Este navegador não suporta localização.';return}
-  locateBtn.disabled=true;statusEl.textContent='A pedir autorização de localização…';
-  navigator.geolocation.getCurrentPosition(pos=>search(pos.coords.latitude,pos.coords.longitude),err=>{locateBtn.disabled=false;statusEl.textContent=err.code===1?'A localização não foi autorizada. Podes permitir o acesso nas definições do navegador.':'Não foi possível obter a localização. Tenta novamente.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+const bounds=L.latLngBounds([[lat,lon],...allPlaces.map(p=>[p.lat,p.lon])]);
+map.fitBounds(bounds.pad(.15));
+userMarker.openPopup();
+renderPlaces();
+statusEl.textContent=`${allPlaces.length} locais encontrados · ordenados por distância.`;
+
+}catch(e){
+resultsEl.innerHTML='<div class="empty"><strong>Não foi possível procurar agora.</strong>Verifica a ligação à internet e tenta novamente.</div>';
+statusEl.textContent=e.message;
+}finally{
+locateBtn.disabled=false;
 }
+}
+
+function locate(){
+if(!navigator.geolocation){
+statusEl.textContent='Este navegador não suporta localização.';
+return;
+}
+locateBtn.disabled=true;
+statusEl.textContent='A pedir autorização de localização…';
+navigator.geolocation.getCurrentPosition(
+pos=>search(pos.coords.latitude,pos.coords.longitude),
+err=>{
+locateBtn.disabled=false;
+statusEl.textContent=err.code===1
+?'A localização não foi autorizada. Podes permitir o acesso nas definições do navegador.'
+:'Não foi possível obter a localização. Tenta novamente.';
+},
+{enableHighAccuracy:true,timeout:15000,maximumAge:60000}
+);
+}
+
 locateBtn.addEventListener('click',locate);
-document.getElementById('radius').addEventListener('change',()=>{if(userMarker){const p=userMarker.getLatLng();search(p.lat,p.lng)}});
+searchInput.addEventListener('input',renderPlaces);
+document.getElementById('radius').addEventListener('change',()=>{
+if(lastPosition)search(lastPosition.lat,lastPosition.lon);
+});
 </script>
 </body>
 </html>
