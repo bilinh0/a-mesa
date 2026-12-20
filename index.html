@@ -237,9 +237,7 @@ card.innerHTML=`<div>
 <span class="tag">${esc(p.kind.replaceAll('_',' '))}</span>
 <div class="links">
 <a target="_blank" rel="noopener noreferrer" href="${googleUrl(p.name,p.lat,p.lon)}">Ver no Google Maps ↗</a>
-<a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?from=${lastPosition.lat},${lastPosition.lon}&to=${p.lat},${p.lon}">Como chegar ↗</a>
-</div></div><div class="distance">${fmt(p.dist)}</div>`;
-
+<a target="_blank" <a target="_blank" rel="noopener noreferrer" href="${reviewsUrl(p.name,p.lat,p.lon)}">⭐ Ver avaliações</a>
 card.addEventListener('mouseenter',()=>p.marker.openPopup());
 card.addEventListener('click',()=>{
 map.setView([p.lat,p.lon],16);
