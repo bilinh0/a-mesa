@@ -193,12 +193,20 @@ footer{
   border-radius:20px;
 }
 
+
 .featured-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  display:flex;
   gap:15px;
   margin-top:18px;
+  overflow:hidden;
+  scroll-behavior:smooth;
 }
+
+.featured-grid .featured-card{
+  flex:0 0 calc((100% - 30px) / 3);
+  min-width:0;
+}
+
 
 .featured-card{
   padding:18px;
