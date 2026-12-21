@@ -184,6 +184,58 @@ footer{
   select,button{flex:1}
   #map{height:340px}
 }
+  
+.featured{
+  margin:30px 0;
+  padding:22px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+
+.featured-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+  margin-top:18px;
+}
+
+.featured-card{
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#f8f5eb;
+}
+
+.featured-icon{
+  font-size:35px;
+  margin-bottom:12px;
+}
+
+.featured-label{
+  color:#a66b42;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.featured-card h3{
+  color:var(--ink);
+  margin:10px 0;
+}
+
+.featured-card p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+}
+
+@media(max-width:600px){
+  .featured-grid{
+    grid-template-columns:1fr;
+  }
+}
+
 </style>
 </head>
 
@@ -246,10 +298,44 @@ footer{
   </select>
 </div>
 
+
 <div id="status" role="status">
   Seleciona “Encontrar perto de mim” e permite a localização no navegador.
 </div>
-  <h2>Restaurantes por perto</h2>
+
+<section class="featured">
+  <div class="kicker">À Mesa recomenda</div>
+  <h2>Destaques À Mesa</h2>
+  <p class="section-copy">
+    Descobre lugares especiais para a tua próxima refeição.
+  </p>
+
+  <div class="featured-grid">
+    <article class="featured-card">
+      <div class="featured-icon">🍕</div>
+      <span class="featured-label">EM DESTAQUE</span>
+      <h3>Sabores italianos</h3>
+      <p>Uma boa mesa para quem adora pizza e massa.</p>
+    </article>
+
+    <article class="featured-card">
+      <div class="featured-icon">🍔</div>
+      <span class="featured-label">EM DESTAQUE</span>
+      <h3>Hambúrgueres</h3>
+      <p>Descobre sítios para uma refeição descontraída.</p>
+    </article>
+
+    <article class="featured-card">
+      <div class="featured-icon">🍲</div>
+      <span class="featured-label">EM DESTAQUE</span>
+      <h3>Comida portuguesa</h3>
+      <p>Descobre os sabores da nossa gastronomia.</p>
+    </article>
+  </div>
+</section>
+
+<h2>Restaurantes por perto</h2>
+
   <p class="section-copy">Os resultados são ordenados pela distância, não por classificação de qualidade.</p>
 
   <div class="content-grid">
