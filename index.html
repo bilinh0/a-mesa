@@ -188,26 +188,33 @@ footer{
     placeholder="Pesquisar pelo nome ou tipo de comida…"
     aria-label="Pesquisar restaurantes">
 
-
   <button id="locate">⌖ Encontrar perto de mim</button>
 </div>
 
-<select id="foodType" aria-label="Tipo de comida">
-  <option value="all">Todos os tipos de comida</option>
-  <option value="portuguesa">Portuguesa</option>
-  <option value="italiana">Italiana e pizza</option>
-  <option value="hamburgueres">Hambúrgueres</option>
-  <option value="japonesa">Japonesa e sushi</option>
-  <option value="chinesa">Chinesa</option>
-  <option value="indiana">Indiana</option>
-  <option value="mexicana">Mexicana</option>
-  <option value="vegetariana">Vegetariana</option>
-</select>
-  <div id="status" role="status">
-    Seleciona “Encontrar perto de mim” e permite a localização no navegador.
-  </div>
+<div class="filters">
+  <select id="radius" aria-label="Raio de pesquisa">
+    <option value="1000">Até 1 km</option>
+    <option value="3000" selected>Até 3 km</option>
+    <option value="5000">Até 5 km</option>
+    <option value="10000">Até 10 km</option>
+  </select>
 
-  <div class="kicker">Boas descobertas</div>
+  <select id="foodType" aria-label="Tipo de comida">
+    <option value="all">Todos os tipos de comida</option>
+    <option value="portuguesa">Portuguesa</option>
+    <option value="italiana">Italiana e pizza</option>
+    <option value="hamburgueres">Hambúrgueres</option>
+    <option value="japonesa">Japonesa e sushi</option>
+    <option value="chinesa">Chinesa</option>
+    <option value="indiana">Indiana</option>
+    <option value="mexicana">Mexicana</option>
+    <option value="vegetariana">Vegetariana</option>
+  </select>
+</div>
+
+<div id="status" role="status">
+  Seleciona “Encontrar perto de mim” e permite a localização no navegador.
+</div>
   <h2>Restaurantes por perto</h2>
   <p class="section-copy">Os resultados são ordenados pela distância, não por classificação de qualidade.</p>
 
