@@ -407,38 +407,49 @@ function addUserMarker(lat,lon){
 }
 
 
+
 function addPlaceMarker(place){
   const popupContent = document.createElement('div');
-  popupContent.style.minWidth = '190px';
+  popupContent.style.minWidth = '200px';
   popupContent.style.color = '#263f32';
   popupContent.style.fontFamily = 'Arial, sans-serif';
 
   const name = document.createElement('strong');
   name.textContent = place.name;
   name.style.display = 'block';
-  name.style.fontSize = '15px';
-  name.style.marginBottom = '7px';
+  name.style.fontSize = '16px';
+  name.style.marginBottom = '8px';
 
   const detail = document.createElement('div');
   detail.textContent = '📍 ' + formatDistance(place.dist);
-  detail.style.marginBottom = '10px';
+  detail.style.marginBottom = '12px';
+  detail.style.fontSize = '13px';
+
+  const buttons = document.createElement('div');
+  buttons.style.display = 'flex';
+  buttons.style.flexDirection = 'column';
+  buttons.style.gap = '8px';
 
   const route = document.createElement('a');
   route.textContent = '🧭 Ver rota';
   route.href = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
   route.target = '_blank';
   route.rel = 'noopener noreferrer';
-  route.style.display = 'inline-block';
-  route.style.padding = '8px 12px';
-  route.style.background = '#263f32';
-  route.style.color = '#ffffff';
-  route.style.borderRadius = '8px';
-  route.style.textDecoration = 'none';
-  route.style.fontWeight = 'bold';
+  route.style.cssText = 'display:block;text-align:center;padding:9px;background:#263f32;color:white;border-radius:8px;text-decoration:none;font-weight:bold;';
+
+  const reviews = document.createElement('a');
+  reviews.textContent = '⭐ Ver avaliações';
+  reviews.href = googleMapsUrl(place.name,place.lat,place.lon);
+  reviews.target = '_blank';
+  reviews.rel = 'noopener noreferrer';
+  reviews.style.cssText = 'display:block;text-align:center;padding:9px;background:#e9e4d7;color:#263f32;border-radius:8px;text-decoration:none;font-weight:bold;';
+
+  buttons.appendChild(route);
+  buttons.appendChild(reviews);
 
   popupContent.appendChild(name);
   popupContent.appendChild(detail);
-  popupContent.appendChild(route);
+  popupContent.appendChild(buttons);
 
   const popup = new maplibregl.Popup({offset:25})
     .setDOMContent(popupContent);
