@@ -406,16 +406,39 @@ function addUserMarker(lat,lon){
     .addTo(map);
 }
 
+
 function addPlaceMarker(place){
   const popupContent = document.createElement('div');
+  popupContent.style.minWidth = '190px';
+  popupContent.style.color = '#263f32';
+  popupContent.style.fontFamily = 'Arial, sans-serif';
+
   const name = document.createElement('strong');
   name.textContent = place.name;
+  name.style.display = 'block';
+  name.style.fontSize = '15px';
+  name.style.marginBottom = '7px';
 
   const detail = document.createElement('div');
-  detail.textContent = formatDistance(place.dist);
+  detail.textContent = '📍 ' + formatDistance(place.dist);
+  detail.style.marginBottom = '10px';
+
+  const route = document.createElement('a');
+  route.textContent = '🧭 Ver rota';
+  route.href = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
+  route.target = '_blank';
+  route.rel = 'noopener noreferrer';
+  route.style.display = 'inline-block';
+  route.style.padding = '8px 12px';
+  route.style.background = '#263f32';
+  route.style.color = '#ffffff';
+  route.style.borderRadius = '8px';
+  route.style.textDecoration = 'none';
+  route.style.fontWeight = 'bold';
 
   popupContent.appendChild(name);
   popupContent.appendChild(detail);
+  popupContent.appendChild(route);
 
   const popup = new maplibregl.Popup({offset:25})
     .setDOMContent(popupContent);
@@ -424,6 +447,16 @@ function addPlaceMarker(place){
     .setLngLat([place.lon,place.lat])
     .setPopup(popup)
     .addTo(map);
+
+  marker.getElement().addEventListener('click',()=>{
+    map.flyTo({
+      center:[place.lon,place.lat],
+      zoom:15,
+      speed:0.8,
+      curve:1.4,
+      essential:true
+    });
+  });
 
   place.marker = marker;
   markers.push(marker);
