@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
@@ -68,12 +67,11 @@ h2{font:500 clamp(27px,4vw,36px) Georgia,serif;color:var(--green);margin:0}
   align-items:center;gap:12px;box-shadow:0 10px 28px #30302012;
   margin-bottom:12px;
 }
-  .filters{
+.filters{
   display:flex;
   gap:12px;
   margin-bottom:12px;
 }
-
 .filters select{
   flex:1;
   min-width:0;
@@ -83,24 +81,11 @@ h2{font:500 clamp(27px,4vw,36px) Georgia,serif;color:var(--green);margin:0}
   background:var(--paper);
   color:inherit;
 }
-
 @media(max-width:600px){
-  .controls{
-    flex-wrap:wrap;
-  }
-
-  .controls input{
-    flex:1;
-    min-width:0;
-  }
-
-  .filters{
-    flex-wrap:wrap;
-  }
-
-  .filters select{
-    flex:1 1 140px;
-  }
+  .controls{flex-wrap:wrap}
+  .controls input{flex:1;min-width:0}
+  .filters{flex-wrap:wrap}
+  .filters select{flex:1 1 140px}
 }
 input,select,button{font:inherit}
 input{
@@ -184,7 +169,6 @@ footer{
   select,button{flex:1}
   #map{height:340px}
 }
-  
 .featured{
   margin:30px 0;
   padding:22px;
@@ -192,62 +176,66 @@ footer{
   border:1px solid var(--line);
   border-radius:20px;
 }
-
-
+.featured-carousel{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+}
+.featured-viewport{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+}
 .featured-grid{
   display:flex;
   gap:15px;
-  margin-top:18px;
-  overflow:hidden;
-  scroll-behavior:smooth;
+  width:100%;
+  margin:0;
+  transform:translateX(0);
+  transition:transform .42s ease;
+  will-change:transform;
 }
-
 .featured-grid .featured-card{
   flex:0 0 calc((100% - 30px) / 3);
   min-width:0;
 }
 
-
-.featured-card{
+  .featured-card{
   padding:18px;
   border:1px solid var(--line);
   border-radius:16px;
   background:#f8f5eb;
-  display: block;
-text-decoration: none;
-color: inherit;
-cursor: pointer;
+  display:block;
+  text-decoration:none;
+  color:inherit;
+  cursor:pointer;
 }
-
-.featured-icon{
-  font-size:35px;
-  margin-bottom:12px;
+.featured-icon{font-size:35px;margin-bottom:12px}
+.featured-label{color:#a66b42;font-size:11px;font-weight:bold;letter-spacing:1px}
+.featured-card h3{color:var(--ink);margin:10px 0}
+.featured-card p{color:var(--muted);font-size:14px;line-height:1.5}
+.carousel-arrow{
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  padding:0;
+  border-radius:50%;
+  font-size:27px;
+  line-height:1;
+  display:grid;
+  place-items:center;
 }
-
-.featured-label{
-  color:#a66b42;
-  font-size:11px;
-  font-weight:bold;
-  letter-spacing:1px;
-}
-
-.featured-card h3{
-  color:var(--ink);
-  margin:10px 0;
-}
-
-.featured-card p{
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.5;
-}
-
 @media(max-width:600px){
-  .featured-grid{
-    grid-template-columns:1fr;
-  }
+  .featured{padding:16px}
+  .featured-carousel{gap:6px}
+  .carousel-arrow{flex-basis:34px;width:34px;height:34px;font-size:23px}
+  .featured-grid{gap:9px}
+  .featured-grid .featured-card{flex-basis:calc((100% - 18px) / 3);padding:10px}
+  .featured-icon{font-size:25px}
+  .featured-card h3{font-size:15px}
+  .featured-card p{font-size:11px}
 }
-
 </style>
 </head>
 
@@ -279,94 +267,87 @@ cursor: pointer;
   <div class="kicker">Explora à tua volta</div>
   <h2>Vamos encontrar uma mesa?</h2>
   <p class="section-copy">Usamos a tua localização apenas para procurar locais próximos.</p>
-<div class="controls">
-  <span>⌕</span>
 
-  <input id="searchText" type="search"
-    placeholder="Pesquisar pelo nome ou tipo de comida…"
-    aria-label="Pesquisar restaurantes">
-
-  <button id="locate">⌖ Encontrar perto de mim</button>
-</div>
-
-<div class="filters">
-  <select id="radius" aria-label="Raio de pesquisa">
-    <option value="1000">Até 1 km</option>
-    <option value="3000" selected>Até 3 km</option>
-    <option value="5000">Até 5 km</option>
-    <option value="10000">Até 10 km</option>
-  </select>
-
-  <select id="foodType" aria-label="Tipo de comida">
-    <option value="all">Todos os tipos de comida</option>
-    <option value="portuguesa">Portuguesa</option>
-    <option value="italiana">Italiana e pizza</option>
-    <option value="hamburgueres">Hambúrgueres</option>
-    <option value="japonesa">Japonesa e sushi</option>
-    <option value="chinesa">Chinesa</option>
-    <option value="indiana">Indiana</option>
-    <option value="mexicana">Mexicana</option>
-    <option value="vegetariana">Vegetariana</option>
-  </select>
-</div>
-
-
-<div id="status" role="status">
-  Seleciona “Encontrar perto de mim” e permite a localização no navegador.
-</div>
-
-<section class="featured">
-  <div class="kicker">À Mesa recomenda</div>
-  <h2>Destaques À Mesa</h2>
-  <p class="section-copy">
-    Descobre lugares especiais para a tua próxima refeição.
-  </p>
-
-  <div class="featured-grid">
-
-    <a href="italiana.html" class="featured-card">
-      <div class="featured-icon">🍕</div>
-      <span class="featured-label">EM DESTAQUE</span>
-      <h3>Sabores italianos</h3>
-      <p>Uma boa mesa para quem adora pizza e massa.</p>
-    </a>
-
-    <a href="hamburgueres.html" class="featured-card">
-  <div class="featured-icon">🍔</div>
-  <span class="featured-label">EM DESTAQUE</span>
-  <h3>Hambúrgueres</h3>
-  <p>Descobre sítios para uma refeição descontraída.</p>
-</a>
-    <a href="portuguesa.html" class="featured-card">
-      <div class="featured-icon">🍲</div>
-      <span class="featured-label">EM DESTAQUE</span>
-      <h3>Comida portuguesa</h3>
-      <p>Descobre os sabores da nossa gastronomia.</p>
-    </a>
-
+  <div class="controls">
+    <span>⌕</span>
+    <input id="searchText" type="search"
+      placeholder="Pesquisar pelo nome ou tipo de comida…"
+      aria-label="Pesquisar restaurantes">
+    <button id="locate">⌖ Encontrar perto de mim</button>
   </div>
-</section>
-  
-<h2>Restaurantes por perto</h2>
 
-  <p class="section-copy">Os resultados são ordenados pela distância, não por classificação de qualidade.</p>
-
-  <div class="content-grid">
-    <section class="panel">
-      <div class="panel-head">
-        <h3>À tua volta</h3>
-        <span>Globo interativo</span>
-      </div>
-      <div id="map" aria-label="Globo e mapa dos restaurantes"></div>
-    </section>
-
-    <section id="results" aria-live="polite">
-      <div class="empty">
-        <strong>A tua próxima descoberta começa aqui.</strong>
-        Quando procurares, os restaurantes e cafés encontrados vão aparecer aqui.
-      </div>
-    </section>
+  <div class="filters">
+    <select id="radius" aria-label="Raio de pesquisa">
+      <option value="1000">Até 1 km</option>
+      <option value="3000" selected>Até 3 km</option>
+      <option value="5000">Até 5 km</option>
+      <option value="10000">Até 10 km</option>
+    </select>
   </div>
+
+  <div id="status" role="status">
+    Seleciona “Encontrar perto de mim” e permite a localização no navegador.
+  </div>
+
+  <section class="featured">
+    <div class="kicker">À Mesa recomenda</div>
+    <h2>Destaques À Mesa</h2>
+    <p class="section-copy">
+      Descobre lugares especiais para a tua próxima refeição.
+    </p>
+
+    <div class="featured-carousel">
+      <button class="carousel-arrow" id="featuredPrev" type="button" aria-label="Cartões anteriores">‹</button>
+      <div class="featured-viewport">
+        <div class="featured-grid" id="featuredTrack">
+
+          <a href="italiana.html" class="featured-card">
+            <div class="featured-icon">🍕</div>
+            <span class="featured-label">EM DESTAQUE</span>
+            <h3>Sabores italianos</h3>
+            <p>Uma boa mesa para quem adora pizza e massa.</p>
+          </a>
+
+          <a href="hamburgueres.html" class="featured-card">
+            <div class="featured-icon">🍔</div>
+            <span class="featured-label">EM DESTAQUE</span>
+            <h3>Hambúrgueres</h3>
+            <p>Descobre sítios para uma refeição descontraída.</p>
+          </a>
+
+          <a href="portuguesa.html" class="featured-card">
+            <div class="featured-icon">🍲</div>
+            <span class="featured-label">EM DESTAQUE</span>
+            <h3>Comida portuguesa</h3>
+            <p>Descobre os sabores da nossa gastronomia.</p>
+          </a>
+
+        </div>
+      </div>
+      <button class="carousel-arrow" id="featuredNext" type="button" aria-label="Próximos cartões">›</button>
+    </div>
+  </section>
+
+  <h2>Restaurantes por perto</h2>
+
+<p class="section-copy">Os resultados são ordenados pela distância, não por classificação de qualidade.</p>
+
+<div class="content-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h3>À tua volta</h3>
+      <span>Globo interativo</span>
+    </div>
+    <div id="map" aria-label="Globo e mapa dos restaurantes"></div>
+  </section>
+
+  <section id="results" aria-live="polite">
+    <div class="empty">
+      <strong>A tua próxima descoberta começa aqui.</strong>
+      Quando procurares, os restaurantes e cafés encontrados vão aparecer aqui.
+    </div>
+  </section>
+</div>
 </main>
 
 <section class="features">
@@ -401,7 +382,6 @@ const resultsEl = document.getElementById('results');
 const locateBtn = document.getElementById('locate');
 const searchInput = document.getElementById('searchText');
 const radiusSelect = document.getElementById('radius');
-const foodTypeSelect = document.getElementById('foodType');
 let lastPosition = null;
 let allPlaces = [];
 let markers = [];
@@ -502,13 +482,12 @@ try{
     projection:{type:'globe'},
     renderWorldCopies:false
   });
-  map.on('style.load', () => {
-  map.setProjection({
-    type: 'globe'
-  });
-});
 
-console.log('Projeção atual:', map.getProjection());
+  map.on('style.load', () => {
+    map.setProjection({type:'globe'});
+  });
+
+  console.log('Projeção atual:', map.getProjection());
   map.addControl(new maplibregl.NavigationControl(),'top-right');
 
 }catch(error){
@@ -523,7 +502,7 @@ map.on('error',event=>{
   }
 });
 
-/* Marcadores */
+  /* Marcadores */
 function clearMarkers(){
   markers.forEach(marker=>marker.remove());
   markers = [];
@@ -550,8 +529,6 @@ function addUserMarker(lat,lon){
     .setPopup(new maplibregl.Popup({offset:20}).setText('Estás aqui'))
     .addTo(map);
 }
-
-
 
 function addPlaceMarker(place){
   const popupContent = document.createElement('div');
@@ -680,35 +657,12 @@ async function getPlaces(query,cacheKey){
 /* Mostrar cartões */
 function renderPlaces(){
   const term = searchInput.value.trim().toLocaleLowerCase('pt-PT');
-  const foodType = foodTypeSelect.value;
-
-  const cuisineKeywords = {
-    portuguesa: ['portuguese'],
-    italiana: ['italian', 'pizza'],
-    hamburgueres: ['burger', 'hamburger'],
-    japonesa: ['japanese', 'sushi'],
-    chinesa: ['chinese'],
-    indiana: ['indian'],
-    mexicana: ['mexican'],
-    vegetariana: ['vegetarian', 'vegan']
-  };
 
   const places = allPlaces.filter(place=>{
     const cuisine = String(place.tags.cuisine || '').toLowerCase();
-
-    const text = [
-      place.name,
-      place.kind,
-      cuisine
-    ].join(' ').toLocaleLowerCase('pt-PT');
-
-    const matchesSearch = !term || text.includes(term);
-
-    const keywords = cuisineKeywords[foodType] || [];
-    const matchesFood = foodType === 'all' ||
-      keywords.some(keyword => cuisine.includes(keyword));
-
-    return matchesSearch && matchesFood;
+    const text = [place.name, place.kind, cuisine]
+      .join(' ').toLocaleLowerCase('pt-PT');
+    return !term || text.includes(term);
   });
 
   resultsEl.innerHTML = '';
@@ -762,13 +716,13 @@ function renderPlaces(){
     card.addEventListener('click',event=>{
       if(event.target.closest('a')) return;
 
-   map.flyTo({
-  center: [place.lon, place.lat],
-  zoom: 15,
-  speed: 0.8,
-  curve: 1.4,
-  essential: true
-});
+      map.flyTo({
+        center: [place.lon, place.lat],
+        zoom: 15,
+        speed: 0.8,
+        curve: 1.4,
+        essential: true
+      });
 
       if(place.marker){
         place.marker.togglePopup();
@@ -779,157 +733,138 @@ function renderPlaces(){
   });
 }
 
-/* Pesquisar restaurantes */
+  /* Procurar restaurantes perto da localização */
 async function search(lat,lon){
   if(searching) return;
 
   searching = true;
   locateBtn.disabled = true;
-
-  lastPosition = {lat,lon};
-
-  clearMarkers();
-  allPlaces = [];
-
-  resultsEl.innerHTML =
-    '<div class="empty"><strong>A procurar descobertas…</strong>' +
-    'Estamos a consultar os dados disponíveis na tua zona.</div>';
-
-  addUserMarker(lat,lon);
-
-  const radius = Number(radiusSelect.value);
-
-  const cacheKey = [
-    lat.toFixed(3),
-    lon.toFixed(3),
-    radius
-  ].join(':');
-
-  const query = `
-[out:json][timeout:25];
-(
-  nwr["amenity"~"^(restaurant|fast_food|cafe|food_court)$"]
-  ["disused"!~"^(yes|true|1)$"]
-  ["abandoned"!~"^(yes|true|1)$"]
-  ["closed"!~"^(yes|true|1)$"]
-  ["permanently_closed"!~"^(yes|true|1)$"]
-  ["disused:amenity"!~"."]
-  ["abandoned:amenity"!~"."]
-  ["was:amenity"!~"."]
-  (around:${radius},${lat},${lon});
-);
-out center tags;
-`;
+  locateBtn.textContent = 'A procurar…';
 
   try{
+    clearMarkers();
+    allPlaces = [];
+
+    const radius = Number(radiusSelect.value);
+
+    const query = `
+      [out:json][timeout:25];
+      (
+        nwr["amenity"~"^(restaurant|fast_food|cafe|food_court)$"]
+        ["disused"!~"^(yes|true|1)$"]
+        ["abandoned"!~"^(yes|true|1)$"]
+        ["closed"!~"^(yes|true|1)$"]
+        ["permanently_closed"!~"^(yes|true|1)$"]
+        ["disused:amenity"!~"."]
+        ["abandoned:amenity"!~"."]
+        ["was:amenity"!~"."]
+        (around:${radius},${lat},${lon});
+      );
+      out center tags;
+    `;
+
+    const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)},${radius}`;
     const data = await getPlaces(query,cacheKey);
 
-    allPlaces = data.elements.map(element=>{
-      const placeLat = element.lat ?? element.center?.lat;
-      const placeLon = element.lon ?? element.center?.lon;
-      const tags = element.tags ?? {};
+    const places = data.elements.map(element=>{
+      const tags = element.tags || {};
+      const latitude = element.lat ?? element.center?.lat;
+      const longitude = element.lon ?? element.center?.lon;
+
+      if(latitude == null || longitude == null) return null;
+      if(isClosed(tags)) return null;
+
+      const name = tags.name || tags.brand || tags.operator || 'Local sem nome';
 
       return {
-        ...element,
-        lat:placeLat,
-        lon:placeLon,
+        id:element.id,
+        name,
+        lat:latitude,
+        lon:longitude,
         tags,
-        name:tags.name || tags['name:pt'] || 'Local sem nome',
-        kind:tags.cuisine || tags.amenity || 'restaurante',
-        dist:distance(lat,lon,placeLat,placeLon)
+        kind:tags.amenity || 'restaurant',
+        dist:distance(lat,lon,latitude,longitude),
+        marker:null
       };
+    }).filter(Boolean);
 
-    }).filter(place=>
-      Number.isFinite(place.lat) &&
-      Number.isFinite(place.lon) &&
-      !isClosed(place.tags)
-    ).sort((a,b)=>a.dist-b.dist);
+    allPlaces = places
+      .filter(place=>place.dist <= radius)
+      .sort((a,b)=>a.dist-b.dist);
 
-    if(!allPlaces.length){
-      resultsEl.innerHTML =
-        '<div class="empty"><strong>Não encontrámos locais neste raio.</strong>' +
-        'Experimenta aumentar a distância de pesquisa.</div>';
-
-      showStatus('Não foram encontrados locais nesta área.');
-      map.flyTo({center:[lon,lat],zoom:13});
-      return;
-    }
+    addUserMarker(lat,lon);
 
     allPlaces.forEach(addPlaceMarker);
 
-    const bounds = new maplibregl.LngLatBounds();
-    bounds.extend([lon,lat]);
+    if(allPlaces.length){
+      const bounds = new maplibregl.LngLatBounds();
+      bounds.extend([lon,lat]);
 
-    allPlaces.forEach(place=>{
-      bounds.extend([place.lon,place.lat]);
-    });
+      allPlaces.forEach(place=>{
+        bounds.extend([place.lon,place.lat]);
+      });
 
-    map.fitBounds(bounds,{
-      padding:55,
-      maxZoom:15,
-      duration:900
-    });
+      map.fitBounds(bounds,{
+        padding:55,
+        maxZoom:14,
+        duration:1200
+      });
 
-    renderPlaces();
-
-    showStatus(
-      `${allPlaces.length} locais encontrados · ordenados por distância.`
-    );
+      renderPlaces();
+      showStatus(`Encontrámos ${allPlaces.length} locais num raio de ${radius/1000} km.`);
+    }else{
+      renderPlaces();
+      map.flyTo({center:[lon,lat],zoom:13});
+      showStatus('Não encontrámos locais neste raio. Experimenta aumentar a distância.');
+    }
 
   }catch(error){
     console.error('Erro na pesquisa:',error);
-
-    resultsEl.innerHTML =
-      '<div class="empty"><strong>Não foi possível procurar agora.</strong>' +
-      'Os servidores de pesquisa podem estar ocupados. Espera um pouco e tenta novamente.</div>';
-
-    showStatus('A pesquisa não conseguiu contactar os servidores. Tenta novamente mais tarde.');
-
+    showStatus('A pesquisa não foi possível neste momento. Tenta novamente dentro de instantes.');
   }finally{
-    locateBtn.disabled = false;
     searching = false;
+    locateBtn.disabled = false;
+    locateBtn.textContent = '⌖ Encontrar perto de mim';
   }
 }
 
-/* Pedir localização */
+/* Pedir localização ao navegador */
 function locate(){
-  if(searching) return;
-
   if(!navigator.geolocation){
-    showStatus('Este navegador não suporta localização.');
+    showStatus('Este navegador não permite obter a localização.');
     return;
   }
 
-  locateBtn.disabled = true;
-  showStatus('A pedir autorização de localização…');
+  showStatus('A aguardar autorização para usar a localização…');
 
   navigator.geolocation.getCurrentPosition(
     position=>{
-      search(
-        position.coords.latitude,
-        position.coords.longitude
-      );
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      lastPosition = {lat,lon};
+      search(lat,lon);
     },
     error=>{
-      locateBtn.disabled = false;
+      console.warn('Erro de localização:',error);
 
       if(error.code === 1){
-        showStatus('A localização não foi autorizada. Permite o acesso nas definições do navegador.');
+        showStatus('A localização não foi autorizada. Permite o acesso à localização nas definições do navegador.');
       }else if(error.code === 2){
-        showStatus('Não foi possível determinar a localização. Verifica a localização do dispositivo.');
+        showStatus('Não foi possível determinar a localização. Verifica o GPS ou a ligação.');
       }else{
         showStatus('A localização demorou demasiado tempo. Tenta novamente.');
       }
     },
     {
-      enableHighAccuracy:false,
+      enableHighAccuracy:true,
       timeout:15000,
-      maximumAge:120000
+      maximumAge:60000
     }
   );
 }
 
-/* Eventos */
+/* Eventos dos filtros e da pesquisa */
 locateBtn.addEventListener('click',locate);
 
 searchInput.addEventListener('input',()=>{
@@ -937,13 +872,78 @@ searchInput.addEventListener('input',()=>{
 });
 
 radiusSelect.addEventListener('change',()=>{
-  if(lastPosition && !searching){
+  if(lastPosition){
     search(lastPosition.lat,lastPosition.lon);
   }
 });
-foodTypeSelect.addEventListener('change',()=>{
-  renderPlaces();
+
+/* Carrossel circular dos Destaques */
+const featuredTrack = document.getElementById('featuredTrack');
+const featuredPrev = document.getElementById('featuredPrev');
+const featuredNext = document.getElementById('featuredNext');
+
+let carouselBusy = false;
+
+function moveFeatured(direction){
+  if(carouselBusy || !featuredTrack) return;
+
+  const cards = Array.from(
+    featuredTrack.querySelectorAll('.featured-card')
+  );
+
+  if(cards.length < 2) return;
+
+  carouselBusy = true;
+
+  const oldPositions = new Map(
+    cards.map(card=>[card,card.getBoundingClientRect().left])
+  );
+
+  if(direction > 0){
+    featuredTrack.appendChild(cards[0]);
+  }else{
+    featuredTrack.insertBefore(cards[cards.length-1],cards[0]);
+  }
+
+  const newCards = Array.from(
+    featuredTrack.querySelectorAll('.featured-card')
+  );
+
+  newCards.forEach(card=>{
+    const difference =
+      oldPositions.get(card)-card.getBoundingClientRect().left;
+
+    card.style.transition = 'none';
+    card.style.transform = `translateX(${difference}px)`;
+  });
+
+  featuredTrack.offsetHeight;
+
+  requestAnimationFrame(()=>{
+    newCards.forEach(card=>{
+      card.style.transition = 'transform 350ms ease';
+      card.style.transform = 'translateX(0)';
+    });
+  });
+
+  setTimeout(()=>{
+    newCards.forEach(card=>{
+      card.style.transition = '';
+      card.style.transform = '';
+    });
+
+    carouselBusy = false;
+  },400);
+}
+
+featuredNext.addEventListener('click',()=>{
+  moveFeatured(1);
 });
+
+featuredPrev.addEventListener('click',()=>{
+  moveFeatured(-1);
+});
+
 })();
 </script>
 </body>
