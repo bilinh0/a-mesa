@@ -68,6 +68,40 @@ h2{font:500 clamp(27px,4vw,36px) Georgia,serif;color:var(--green);margin:0}
   align-items:center;gap:12px;box-shadow:0 10px 28px #30302012;
   margin-bottom:12px;
 }
+  .filters{
+  display:flex;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+.filters select{
+  flex:1;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--paper);
+  color:inherit;
+}
+
+@media(max-width:600px){
+  .controls{
+    flex-wrap:wrap;
+  }
+
+  .controls input{
+    flex:1;
+    min-width:0;
+  }
+
+  .filters{
+    flex-wrap:wrap;
+  }
+
+  .filters select{
+    flex:1 1 140px;
+  }
+}
 input,select,button{font:inherit}
 input{
   flex:1;min-width:120px;border:0;outline:0;
