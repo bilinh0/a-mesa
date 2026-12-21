@@ -197,7 +197,24 @@ footer{
 
     <button id="locate">⌖ Encontrar perto de mim</button>
   </div>
+<select id="radius" aria-label="Raio de pesquisa">
+  <option value="1000">Até 1 km</option>
+  <option value="3000" selected>Até 3 km</option>
+  <option value="5000">Até 5 km</option>
+  <option value="10000">Até 10 km</option>
+</select>
 
+<select id="foodType" aria-label="Tipo de comida">
+  <option value="all">Todos os tipos de comida</option>
+  <option value="portuguesa">Portuguesa</option>
+  <option value="italiana">Italiana e pizza</option>
+  <option value="hamburgueres">Hambúrgueres</option>
+  <option value="japonesa">Japonesa e sushi</option>
+  <option value="chinesa">Chinesa</option>
+  <option value="indiana">Indiana</option>
+  <option value="mexicana">Mexicana</option>
+  <option value="vegetariana">Vegetariana</option>
+</select>
   <div id="status" role="status">
     Seleciona “Encontrar perto de mim” e permite a localização no navegador.
   </div>
@@ -256,7 +273,7 @@ const resultsEl = document.getElementById('results');
 const locateBtn = document.getElementById('locate');
 const searchInput = document.getElementById('searchText');
 const radiusSelect = document.getElementById('radius');
-
+const foodTypeSelect = document.getElementById('foodType');
 let lastPosition = null;
 let allPlaces = [];
 let markers = [];
@@ -535,15 +552,35 @@ async function getPlaces(query,cacheKey){
 /* Mostrar cartões */
 function renderPlaces(){
   const term = searchInput.value.trim().toLocaleLowerCase('pt-PT');
+  const foodType = foodTypeSelect.value;
+
+  const cuisineKeywords = {
+    portuguesa: ['portuguese'],
+    italiana: ['italian', 'pizza'],
+    hamburgueres: ['burger', 'hamburger'],
+    japonesa: ['japanese', 'sushi'],
+    chinesa: ['chinese'],
+    indiana: ['indian'],
+    mexicana: ['mexican'],
+    vegetariana: ['vegetarian', 'vegan']
+  };
 
   const places = allPlaces.filter(place=>{
+    const cuisine = String(place.tags.cuisine || '').toLowerCase();
+
     const text = [
       place.name,
       place.kind,
-      place.tags.cuisine || ''
+      cuisine
     ].join(' ').toLocaleLowerCase('pt-PT');
 
-    return !term || text.includes(term);
+    const matchesSearch = !term || text.includes(term);
+
+    const keywords = cuisineKeywords[foodType] || [];
+    const matchesFood = foodType === 'all' ||
+      keywords.some(keyword => cuisine.includes(keyword));
+
+    return matchesSearch && matchesFood;
   });
 
   resultsEl.innerHTML = '';
@@ -788,7 +825,9 @@ radiusSelect.addEventListener('change',()=>{
     search(lastPosition.lat,lastPosition.lon);
   }
 });
-
+foodTypeSelect.addEventListener('change',()=>{
+  renderPlaces();
+});
 })();
 </script>
 </body>
