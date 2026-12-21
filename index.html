@@ -746,18 +746,6 @@ function renderPlaces(){
       <div class="distance">${formatDistance(place.dist)}</div>
     `;
 
-    card.addEventListener('mouseenter',()=>{
-      if(place.marker){
-        place.marker.togglePopup();
-      }
-    });
-
-    card.addEventListener('mouseleave',()=>{
-      if(place.marker){
-        place.marker.getPopup().remove();
-      }
-    });
-
     card.addEventListener('click',event=>{
       if(event.target.closest('a')) return;
 
