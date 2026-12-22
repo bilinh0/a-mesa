@@ -1,1 +1,338 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sabores Italianos | À Mesa</title>
+
+  <link href="https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #284b38;
+      --cream: #f5f1e7;
+      --paper: #fffdf7;
+      --terracotta: #b66e4b;
+      --ink: #30352d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Georgia, serif;
+    }
+
+    header, main {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .back {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    h1 {
+      color: var(--green);
+      font-size: clamp(30px, 5vw, 48px);
+    }
+
+    .intro {
+      color: #777;
+      line-height: 1.6;
+    }
+
+    main { margin-top: 25px; }
+
+    #locate {
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    #radius {
+      padding: 13px;
+      border: 1px solid #ddd5c5;
+      border-radius: 12px;
+      background: var(--paper);
+      margin-left: 8px;
+    }
+
+    #status {
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--paper);
+      border-radius: 12px;
+    }
+
+    #map {
+      width: 100%;
+      height: 500px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #e6e5d7;
+    }
+
+    #results {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--paper);
+      padding: 18px;
+      border-radius: 15px;
+      border: 1px solid #e5dfd1;
+    }
+
+    .card h3 { color: var(--green); margin-top: 0; }
+
+    .card a {
+      color: var(--terracotta);
+      margin-right: 15px;
+    }
+
+    @media(max-width:600px) {
+      body { padding: 15px; }
+      #radius { margin: 10px 0; }
+      #map { height: 400px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="back" href="index.html">← Voltar ao À Mesa</a>
+    <h1>Sabores Italianos 🇮🇹</h1>
+    <p class="intro">
+      Descobre restaurantes italianos, pizzas e massas perto de ti.
+    </p>
+  </header>
+
+  <main>
+    <button id="locate">⌖ Encontrar restaurantes perto de mim</button>
+
+    <select id="radius" aria-label="Raio de pesquisa">
+      <option value="1000">Até 1 km</option>
+      <option value="3000" selected>Até 3 km</option>
+      <option value="5000">Até 5 km</option>
+      <option value="10000">Até 10 km</option>
+    </select>
+
+    <div id="status">
+      Permite a localização no navegador para encontrar restaurantes.
+    </div>
+
+    <div id="map"></div>
+
+    <h2>Restaurantes italianos por perto</h2>
+    <div id="results"></div>
+  </main>
+
+  <script type="module">
+    import * as maplibregl from
+      'https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs';
+
+    const status = document.getElementById('status');
+    const results = document.getElementById('results');
+    const radiusSelect = document.getElementById('radius');
+
+    let userPosition = null;
+    let markers = [];
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster',
+            tiles: [
+              'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+            ],
+            tileSize: 256,
+            attribution: '© OpenStreetMap contributors'
+          }
+        },
+        layers: [{
+          id: 'osm-tiles',
+          type: 'raster',
+          source: 'osm'
+        }]
+      },
+      center: [-8.0, 39.5],
+      zoom: 2,
+      projection: { type: 'globe' },
+      renderWorldCopies: false
+    });
+
+    map.on('style.load', () => {
+      map.setProjection({ type: 'globe' });
+    });
+
+    function distance(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const rad = value => value * Math.PI / 180;
+
+      const a =
+        Math.sin(rad(lat2-lat1)/2) ** 2 +
+        Math.cos(rad(lat1)) *
+        Math.cos(rad(lat2)) *
+        Math.sin(rad(lon2-lon1)/2) ** 2;
+
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    async function searchRestaurants() {
+      if (!userPosition) return;
+
+      const radius = Number(radiusSelect.value);
+      status.textContent = 'A procurar restaurantes italianos...';
+      results.innerHTML = '';
+
+      markers.forEach(marker => marker.remove());
+      markers = [];
+
+      const query = `
+        [out:json][timeout:25];
+        (
+          node["amenity"="restaurant"](around:${radius},${userPosition.lat},${userPosition.lon});
+          way["amenity"="restaurant"](around:${radius},${userPosition.lat},${userPosition.lon});
+          relation["amenity"="restaurant"](around:${radius},${userPosition.lat},${userPosition.lon});
+        );
+        out center tags;
+      `;
+
+      try {
+        const response = await fetch(
+          'https://overpass-api.de/api/interpreter',
+          {
+            method: 'POST',
+            body: query
+          }
+        );
+
+        if (!response.ok) throw new Error('Erro na pesquisa');
+
+        const data = await response.json();
+
+        const places = data.elements
+          .map(place => {
+            const lat = place.lat ?? place.center?.lat;
+            const lon = place.lon ?? place.center?.lon;
+
+            return {
+              name: place.tags?.name,
+              lat,
+              lon,
+              cuisine: place.tags?.cuisine || '',
+              distance: distance(
+                userPosition.lat,
+                userPosition.lon,
+                lat,
+                lon
+              )
+            };
+          })
+          .filter(place =>
+            place.name &&
+            place.lat != null &&
+            place.lon != null &&
+           /japanese|sushi|ramen|tempura|udon|sashimi/i.test(place.cuisine)
+          )
+          .sort((a, b) => a.distance - b.distance);
+
+        if (!places.length) {
+          status.textContent =
+            'Não encontrámos restaurantes italianos identificados nesta zona. Experimenta aumentar o raio.';
+          return;
+        }
+
+        places.forEach(place => {
+          const marker = new maplibregl.Marker({ color: '#284b38' })
+            .setLngLat([place.lon, place.lat])
+            .setPopup(new maplibregl.Popup().setHTML(
+              `<strong>${place.name}</strong><br>
+               ${(place.distance / 1000).toFixed(2)} km de distância`
+            ))
+            .addTo(map);
+
+          markers.push(marker);
+
+          const card = document.createElement('article');
+          card.className = 'card';
+
+          const title = document.createElement('h3');
+          title.textContent = place.name;
+
+          const distanceText = document.createElement('p');
+          distanceText.textContent =
+            `${(place.distance / 1000).toFixed(2)} km de distância`;
+
+          const link = document.createElement('a');
+          link.href =
+            `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Ver rota';
+
+          card.append(title, distanceText, link);
+          results.appendChild(card);
+        });
+
+        status.textContent =
+          `Encontrámos ${places.length} restaurantes italianos.`;
+
+        map.flyTo({
+          center: [userPosition.lon, userPosition.lat],
+          zoom: 13,
+          essential: true
+        });
+
+      } catch (error) {
+        status.textContent =
+          'Não foi possível pesquisar agora. Tenta novamente mais tarde.';
+      }
+    }
+
+    document.getElementById('locate').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        status.textContent = 'O teu navegador não suporta localização.';
+        return;
+      }
+
+      status.textContent = 'A obter a tua localização...';
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          userPosition = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude
+          };
+
+          searchRestaurants();
+        },
+        () => {
+          status.textContent =
+            'Não foi possível obter a localização. Verifica as permissões do navegador.';
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    });
+
+    radiusSelect.addEventListener('change', searchRestaurants);
+  </script>
+</body>
+</html>
