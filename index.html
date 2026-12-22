@@ -916,13 +916,19 @@ function moveFeatured(direction){
     featuredTrack.querySelectorAll('.featured-card')
   );
 
-  newCards.forEach(card=>{
-    const difference =
-      oldPositions.get(card)-card.getBoundingClientRect().left;
+ const movedCard = direction > 0 ? cards[cards.length - 1] : cards[0];
 
-    card.style.transition = 'none';
-    card.style.transform = `translateX(${difference}px)`;
-  });
+newCards.forEach(card=>{
+  card.style.transition = 'none';
+
+  if(card === movedCard){
+    card.style.transform = 'translateX(0)';
+    return;
+  }
+
+  const difference = oldPositions.get(card)-card.getBoundingClientRect().left;
+  card.style.transform = `translateX(${difference}px)`;
+});
 
   featuredTrack.offsetHeight;
 
