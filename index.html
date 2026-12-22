@@ -907,12 +907,11 @@ function moveFeatured(direction){
     cards.map(card=>[card,card.getBoundingClientRect().left])
   );
 
-  if(direction > 0){
-    featuredTrack.appendChild(cards[0]);
-  }else{
-    featuredTrack.insertBefore(cards[cards.length-1],cards[0]);
-  }
-
+  if(direction > 0) {
+  featuredTrack.insertBefore(cards[cards.length-1], cards[0]);
+} else {
+  featuredTrack.appendChild(cards[0]);
+}
   const newCards = Array.from(
     featuredTrack.querySelectorAll('.featured-card')
   );
