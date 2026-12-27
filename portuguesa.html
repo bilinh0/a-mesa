@@ -139,7 +139,7 @@
   </header>
 
   <section class="seo-intro">
-  <h2>Descobre restaurantes de comida portuguesa</h2>
+  <h2 id="local-title">Descobre restaurantes de comida portuguesa perto de ti</h2>
 
   <p>
     A gastronomia portuguesa é feita de sabores tradicionais,
@@ -342,7 +342,33 @@
           'Não foi possível pesquisar agora. Tenta novamente mais tarde.';
       }
     }
+async function updateLocalTitle(lat, lon) {
+  const title = document.getElementById('local-title');
 
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=pt`;
+
+    const response = await fetch(url);
+    if (!response.ok) return;
+
+    const data = await response.json();
+    const address = data.address || {};
+
+    const city =
+      address.city ||
+      address.town ||
+      address.village ||
+      address.municipality ||
+      address.county;
+
+    if (city) {
+      title.textContent =
+        `Descobre restaurantes de comida portuguesa em ${city}`;
+    }
+  } catch (error) {
+    console.log('Não foi possível identificar a localidade.');
+  }
+}
     document.getElementById('locate').addEventListener('click', () => {
       if (!navigator.geolocation) {
         status.textContent =
@@ -358,7 +384,7 @@
             lat: position.coords.latitude,
             lon: position.coords.longitude
           };
-
+updateLocalTitle(userPosition.lat, userPosition.lon);
           searchRestaurants();
         },
         () => {
