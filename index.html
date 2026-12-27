@@ -263,6 +263,13 @@ footer{
   .featured-card h3{font-size:15px}
   .featured-card p{font-size:11px}
 }
+  .results-heading {
+  color: #263f32;
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  margin: 24px 0 16px;
+  font-weight: 700;
+}
 </style>
 </head>
 
@@ -693,14 +700,21 @@ async function getPlaces(query,cacheKey){
 function renderPlaces(){
   const term = searchInput.value.trim().toLocaleLowerCase('pt-PT');
 
-  const places = allPlaces.filter(place=>{
+ const places = [...allPlaces]
+  .filter(place=>{
     const cuisine = String(place.tags.cuisine || '').toLowerCase();
     const text = [place.name, place.kind, cuisine]
       .join(' ').toLocaleLowerCase('pt-PT');
     return !term || text.includes(term);
+    places.sort((a,b)=>a.dist-b.dist);
   });
 
   resultsEl.innerHTML = '';
+
+  const heading = document.createElement('h2');
+heading.textContent = 'Restaurantes mais perto de ti';
+heading.className = 'results-heading';
+resultsEl.appendChild(heading);
 
   allPlaces.forEach(place=>{
     if(!place.marker) return;
