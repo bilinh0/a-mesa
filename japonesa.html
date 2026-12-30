@@ -272,7 +272,7 @@
 
         if (!places.length) {
           status.textContent =
-            'Não encontrámos restaurantes italianos identificados nesta zona. Experimenta aumentar o raio.';
+            'Não encontrámos restaurantes japoneses identificados nesta zona. Experimenta aumentar o raio.';
           return;
         }
 
@@ -309,7 +309,7 @@
         });
 
         status.textContent =
-          `Encontrámos ${places.length} restaurantes italianos.`;
+          `Encontrámos ${places.length} restaurantes japoneses.`;
 
         map.flyTo({
           center: [userPosition.lon, userPosition.lat],
