@@ -147,7 +147,7 @@
 
     <div id="map"></div>
 
-    <h2>Restaurantes italianos por perto</h2>
+    <h2>hamburguerias por perto</h2>
     <div id="results"></div>
   </main>
 
@@ -209,7 +209,7 @@
       if (!userPosition) return;
 
       const radius = Number(radiusSelect.value);
-      status.textContent = 'A procurar restaurantes italianos...';
+      status.textContent = 'A procurar hamburguerias...';
       results.innerHTML = '';
 
       markers.forEach(marker => marker.remove());
@@ -266,7 +266,7 @@
 
         if (!places.length) {
           status.textContent =
-            'Não encontrámos restaurantes italianos identificados nesta zona. Experimenta aumentar o raio.';
+            'Não encontrámos hamburguerias identificados nesta zona. Experimenta aumentar o raio.';
           return;
         }
 
@@ -303,7 +303,7 @@
         });
 
         status.textContent =
-          `Encontrámos ${places.length} restaurantes italianos.`;
+          `Encontrámos ${places.length} hamburguerias.`;
 
         map.flyTo({
           center: [userPosition.lon, userPosition.lat],
