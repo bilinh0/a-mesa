@@ -117,7 +117,7 @@
     <a class="back" href="index.html">← Voltar ao À Mesa</a>
     <h1>Comida Japonesa 🇯🇵</h1>
     <p class="intro">
-      Descobre restaurantes italianos, pizzas e massas perto de ti.
+      Descobre restaurantes japoneses, sushi e ramen perto de ti.
     </p>
   </header>
 
@@ -153,7 +153,7 @@
 
     <div id="map"></div>
 
-    <h2>Restaurantes italianos por perto</h2>
+    <h2>Restaurantes japoneses por perto</h2>
     <div id="results"></div>
   </main>
 
@@ -215,7 +215,7 @@
       if (!userPosition) return;
 
       const radius = Number(radiusSelect.value);
-      status.textContent = 'A procurar restaurantes italianos...';
+      status.textContent = 'A procurar restaurantes japoneses...';
       results.innerHTML = '';
 
       markers.forEach(marker => marker.remove());
